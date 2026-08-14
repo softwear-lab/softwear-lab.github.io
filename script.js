@@ -1,9 +1,8 @@
 // Softwear Lab portfolio & interactive workspace script
 
-// Current active tool ID
+// 1. State tracking & tool metadata mapping
 let activeToolId = 'knitting';
 
-// Tool metadata mapping
 const toolCatalog = {
   knitting: {
     id: 'knitting',
@@ -26,111 +25,11 @@ const toolCatalog = {
 };
 
 // ==========================================================================
-// 1. About & Tool Info Modal Dialog Handlers
-// ==========================================================================
-function openAboutModal() {
-  const dialog = document.getElementById('about-dialog');
-  if (dialog) {
-    if (typeof dialog.showModal === 'function') {
-      dialog.showModal();
-    } else {
-      dialog.setAttribute('open', 'true');
-    }
-  }
-}
-
-function closeAboutModal() {
-  const dialog = document.getElementById('about-dialog');
-  if (dialog) {
-    if (typeof dialog.close === 'function') {
-      dialog.close();
-    } else {
-      dialog.removeAttribute('open');
-    }
-  }
-}
-
-function openToolInfoModal() {
-  const info = toolCatalog[activeToolId];
-  if (!info) return;
-
-  const dialog = document.getElementById('tool-info-dialog');
-  const titleEl = document.getElementById('info-modal-title');
-  const tagEl = document.getElementById('info-modal-tag');
-  const descEl = document.getElementById('info-modal-desc');
-  const iconEl = document.getElementById('info-modal-icon');
-  const linkEl = document.getElementById('info-modal-link');
-
-  if (titleEl) titleEl.textContent = info.name;
-  if (tagEl) tagEl.textContent = info.tag;
-  if (descEl) descEl.textContent = info.desc;
-  if (iconEl) iconEl.innerHTML = `<i class="${info.iconClass}"></i>`;
-  if (linkEl) linkEl.href = info.url;
-
-  if (dialog) {
-    if (typeof dialog.showModal === 'function') {
-      dialog.showModal();
-    } else {
-      dialog.setAttribute('open', 'true');
-    }
-  }
-}
-
-function closeToolInfoModal() {
-  const dialog = document.getElementById('tool-info-dialog');
-  if (dialog) {
-    if (typeof dialog.close === 'function') {
-      dialog.close();
-    } else {
-      dialog.removeAttribute('open');
-    }
-  }
-}
-
-// Close modals when clicking backdrops
-document.addEventListener('DOMContentLoaded', () => {
-  const aboutDialog = document.getElementById('about-dialog');
-  if (aboutDialog) {
-    aboutDialog.addEventListener('click', (event) => {
-      const rect = aboutDialog.getBoundingClientRect();
-      const isInDialog = (
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width
-      );
-      if (!isInDialog) {
-        closeAboutModal();
-      }
-    });
-  }
-
-  const infoDialog = document.getElementById('tool-info-dialog');
-  if (infoDialog) {
-    infoDialog.addEventListener('click', (event) => {
-      const rect = infoDialog.getBoundingClientRect();
-      const isInDialog = (
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width
-      );
-      if (!isInDialog) {
-        closeToolInfoModal();
-      }
-    });
-  }
-
-  // Pre-load active tool
-  switchToolTab('knitting');
-});
-
-// ==========================================================================
-// 2. Interactive Tool Workspace Manager
+// 2. Core Interactive Functions (Defined BEFORE usage)
 // ==========================================================================
 
 /**
- * Switch workspace stage focus between tool tabs (hardcoded URLs)
+ * Switch workspace stage focus between tool tabs
  */
 function switchToolTab(toolId) {
   const info = toolCatalog[toolId];
@@ -225,15 +124,144 @@ function toggleWorkspaceFullscreen() {
   }
 }
 
-// Global Window Exports for Inline HTML Event Handlers
-window.openAboutModal = openAboutModal;
-window.closeAboutModal = closeAboutModal;
-window.openToolInfoModal = openToolInfoModal;
-window.closeToolInfoModal = closeToolInfoModal;
+// ==========================================================================
+// 3. Modal Dialog Handlers
+// ==========================================================================
+function openAboutModal() {
+  const dialog = document.getElementById('about-dialog');
+  if (dialog) {
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('open', 'true');
+    }
+  }
+}
+
+function closeAboutModal() {
+  const dialog = document.getElementById('about-dialog');
+  if (dialog) {
+    if (typeof dialog.close === 'function') {
+      dialog.close();
+    } else {
+      dialog.removeAttribute('open');
+    }
+  }
+}
+
+function openToolInfoModal() {
+  const info = toolCatalog[activeToolId];
+  if (!info) return;
+
+  const dialog = document.getElementById('tool-info-dialog');
+  const titleEl = document.getElementById('info-modal-title');
+  const tagEl = document.getElementById('info-modal-tag');
+  const descEl = document.getElementById('info-modal-desc');
+  const iconEl = document.getElementById('info-modal-icon');
+  const linkEl = document.getElementById('info-modal-link');
+
+  if (titleEl) titleEl.textContent = info.name;
+  if (tagEl) tagEl.textContent = info.tag;
+  if (descEl) descEl.textContent = info.desc;
+  if (iconEl) iconEl.innerHTML = `<i class="${info.iconClass}"></i>`;
+  if (linkEl) linkEl.href = info.url;
+
+  if (dialog) {
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('open', 'true');
+    }
+  }
+}
+
+function closeToolInfoModal() {
+  const dialog = document.getElementById('tool-info-dialog');
+  if (dialog) {
+    if (typeof dialog.close === 'function') {
+      dialog.close();
+    } else {
+      dialog.removeAttribute('open');
+    }
+  }
+}
+
+// ==========================================================================
+// 4. Global Window Exports (Immediately bound to window object)
+// ==========================================================================
 window.switchToolTab = switchToolTab;
 window.refreshActiveIframe = refreshActiveIframe;
 window.openActiveToolExternal = openActiveToolExternal;
 window.toggleWorkspaceFullscreen = toggleWorkspaceFullscreen;
+window.openAboutModal = openAboutModal;
+window.closeAboutModal = closeAboutModal;
+window.openToolInfoModal = openToolInfoModal;
+window.closeToolInfoModal = closeToolInfoModal;
+
+// ==========================================================================
+// 5. DOM Initialization & Event Listeners
+// ==========================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  // Bind header about button
+  const aboutBtn = document.getElementById('nav-about-btn');
+  if (aboutBtn) aboutBtn.addEventListener('click', openAboutModal);
+
+  // Bind tool tabs
+  const tabKnitting = document.getElementById('tab-knitting');
+  if (tabKnitting) tabKnitting.addEventListener('click', () => switchToolTab('knitting'));
+
+  const tabPunchcard = document.getElementById('tab-punchcard');
+  if (tabPunchcard) tabPunchcard.addEventListener('click', () => switchToolTab('punchcard'));
+
+  // Bind browser toolbar action buttons
+  const infoBtn = document.getElementById('btn-info-iframe');
+  if (infoBtn) infoBtn.addEventListener('click', openToolInfoModal);
+
+  const refreshBtn = document.getElementById('btn-refresh-iframe');
+  if (refreshBtn) refreshBtn.addEventListener('click', refreshActiveIframe);
+
+  const externalBtn = document.getElementById('btn-external-iframe');
+  if (externalBtn) externalBtn.addEventListener('click', openActiveToolExternal);
+
+  const fullscreenBtn = document.getElementById('btn-fullscreen-iframe');
+  if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleWorkspaceFullscreen);
+
+  // Modal backdrop click listeners
+  const aboutDialog = document.getElementById('about-dialog');
+  if (aboutDialog) {
+    aboutDialog.addEventListener('click', (event) => {
+      const rect = aboutDialog.getBoundingClientRect();
+      const isInDialog = (
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width
+      );
+      if (!isInDialog) {
+        closeAboutModal();
+      }
+    });
+  }
+
+  const infoDialog = document.getElementById('tool-info-dialog');
+  if (infoDialog) {
+    infoDialog.addEventListener('click', (event) => {
+      const rect = infoDialog.getBoundingClientRect();
+      const isInDialog = (
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width
+      );
+      if (!isInDialog) {
+        closeToolInfoModal();
+      }
+    });
+  }
+
+  // Pre-load active tool
+  switchToolTab('knitting');
+});
 
 // Global key bindings (Escape key closes fullscreen or modal)
 document.addEventListener('keydown', (event) => {
