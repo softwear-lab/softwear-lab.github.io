@@ -11,6 +11,7 @@ const toolCatalog = {
     iconClass: 'fas fa-table',
     desc: 'Create, customize, and download grid-based patterns for knitting. Design complex colorwork or stitch charts with visual grids and custom palettes.',
     url: 'https://softwear-lab.github.io/knitting-chart-generator/',
+    localPath: '../knitting-chart-generator/index.html',
     displayUrl: 'softwear-lab.github.io/knitting-chart-generator/'
   },
   punchcard: {
@@ -20,27 +21,51 @@ const toolCatalog = {
     iconClass: 'fas fa-qrcode',
     desc: 'Scan and digitize physical knitting machine punchcards using your camera or image file. Automatically detects grid patterns and exports digital formats.',
     url: 'https://softwear-lab.github.io/punchcard-scanner/',
+    localPath: '../punchcard-scanner/index.html',
     displayUrl: 'softwear-lab.github.io/punchcard-scanner/'
   }
 };
+
+/**
+ * Resolves optimal tool URL based on current origin & local development environment
+ */
+function resolveToolUrl(toolId) {
+  const info = toolCatalog[toolId];
+  if (!info) return '';
+
+  const isLocal = window.location.protocol === 'file:' || 
+                  window.location.hostname === 'localhost' || 
+                  window.location.hostname === '127.0.0.1';
+
+  if (isLocal) {
+    // In local development, check relative sibling path first
+    return info.localPath || info.url;
+  }
+
+  return info.url;
+}
 
 // ==========================================================================
 // 2. Core Interactive Functions (Defined BEFORE usage)
 // ==========================================================================
 
 /**
- * Switch workspace stage focus between tool tabs
+ * Switch workspace stage focus between tool tabs (with local CORS / path fallback)
  */
 function switchToolTab(toolId) {
   const info = toolCatalog[toolId];
   if (!info) return;
 
   activeToolId = toolId;
+  const targetUrl = resolveToolUrl(toolId);
 
-  // 1. Ensure hardcoded iframe src is set
+  // 1. Ensure iframe src is set for current environment
   const iframe = document.getElementById(`iframe-${toolId}`);
-  if (iframe && (!iframe.src || iframe.src === 'about:blank' || iframe.getAttribute('src') === 'about:blank')) {
-    iframe.src = info.url;
+  if (iframe) {
+    const currentSrc = iframe.getAttribute('src') || '';
+    if (!currentSrc || currentSrc === 'about:blank') {
+      iframe.src = targetUrl;
+    }
   }
 
   // 2. Toggle active iframe
@@ -85,12 +110,11 @@ function refreshActiveIframe() {
   if (!activeToolId) return;
 
   const iframe = document.getElementById(`iframe-${activeToolId}`);
-  const info = toolCatalog[activeToolId];
-  if (iframe && info) {
-    const originalSrc = info.url;
+  if (iframe) {
+    const targetUrl = resolveToolUrl(activeToolId);
     iframe.src = 'about:blank';
     setTimeout(() => {
-      iframe.src = originalSrc;
+      iframe.src = targetUrl;
     }, 150);
   }
 }
@@ -99,9 +123,9 @@ function refreshActiveIframe() {
  * Opens active tool in a new browser tab
  */
 function openActiveToolExternal() {
-  const info = toolCatalog[activeToolId];
-  if (info) {
-    window.open(info.url, '_blank', 'noopener,noreferrer');
+  const targetUrl = resolveToolUrl(activeToolId);
+  if (targetUrl) {
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
   }
 }
 
@@ -186,9 +210,80 @@ function closeToolInfoModal() {
   }
 }
 
+// State tracking variable for current active theme
+let currentThemeState = 'dark';
+
+/**
+ * Toggle theme between dark and light modes
+ */
+function toggleTheme() {
+  const targetTheme = currentThemeState === 'light' ? 'dark' : 'light';
+  applyTheme(targetTheme);
+}
+
+/**
+ * Apply theme to html root, body, storage, and button icon
+ */
+function applyTheme(theme) {
+  currentThemeState = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  if (document.body) {
+    document.body.setAttribute('data-theme', theme);
+  }
+
+  try {
+    localStorage.setItem('theme', theme);
+  } catch (e) {
+    try {
+      sessionStorage.setItem('theme', theme);
+    } catch (e2) {}
+  }
+
+  const toggleBtn = document.getElementById('theme-toggle-btn');
+  if (toggleBtn) {
+    const icon = toggleBtn.querySelector('i');
+    if (icon) {
+      if (theme === 'light') {
+        // Active theme is LIGHT -> Icon shows MOON (Click for Dark Theme)
+        icon.className = 'fas fa-moon';
+        toggleBtn.setAttribute('title', 'Switch to Dark Theme');
+        toggleBtn.setAttribute('aria-label', 'Switch to Dark Theme');
+      } else {
+        // Active theme is DARK -> Icon shows SUN (Click for Light Theme)
+        icon.className = 'fas fa-sun';
+        toggleBtn.setAttribute('title', 'Switch to Light Theme');
+        toggleBtn.setAttribute('aria-label', 'Switch to Light Theme');
+      }
+    }
+  }
+}
+
+/**
+ * Initialize saved or system preference theme
+ */
+function initTheme() {
+  let savedTheme = null;
+  try {
+    savedTheme = localStorage.getItem('theme') || sessionStorage.getItem('theme');
+  } catch (e) {}
+
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    applyTheme(savedTheme);
+  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+    applyTheme('light');
+  } else {
+    applyTheme('dark');
+  }
+}
+
+// Auto-initialize theme preference
+initTheme();
+
 // ==========================================================================
-// 4. Global Window Exports (Immediately bound to window object)
+// 5. Global Window Exports (Immediately bound to window object)
 // ==========================================================================
+window.toggleTheme = toggleTheme;
+window.applyTheme = applyTheme;
 window.switchToolTab = switchToolTab;
 window.refreshActiveIframe = refreshActiveIframe;
 window.openActiveToolExternal = openActiveToolExternal;
@@ -199,9 +294,16 @@ window.openToolInfoModal = openToolInfoModal;
 window.closeToolInfoModal = closeToolInfoModal;
 
 // ==========================================================================
-// 5. DOM Initialization & Event Listeners
+// 6. DOM Initialization & Event Listeners
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', () => {
+  // Sync current theme state with DOM elements
+  applyTheme(currentThemeState);
+
+  // Bind theme toggle button
+  const themeBtn = document.getElementById('theme-toggle-btn');
+  if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
   // Bind header about button
   const aboutBtn = document.getElementById('nav-about-btn');
   if (aboutBtn) aboutBtn.addEventListener('click', openAboutModal);

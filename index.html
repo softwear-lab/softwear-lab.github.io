@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +9,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&subset=latin,latin-ext&display=swap" rel="stylesheet">
   
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="style.css?v=2">
@@ -34,7 +34,10 @@
         <span class="logo-text">softwear<span>.lab</span></span>
       </div>
       <nav class="nav">
-        <button type="button" class="nav-link nav-btn" onclick="openAboutModal()" id="nav-about-btn">About</button>
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch to Light Theme" title="Switch to Light Theme">
+          <i class="fas fa-sun"></i>
+        </button>
+        <button type="button" class="nav-link nav-btn" id="nav-about-btn">About</button>
         <a href="#workspace" class="nav-link active" id="nav-tools-link">Tools</a>
         <a href="https://github.com/softwear-lab" target="_blank" rel="noopener noreferrer" class="nav-link-icon" title="GitHub Profile" id="nav-github-link">
           <i class="fab fa-github"></i>
@@ -57,12 +60,12 @@
       <!-- Tool Switcher / Control Bar -->
       <div class="tool-switcher-bar" id="tool-switcher-bar">
         <div class="tool-tabs-container" id="tool-tabs">
-          <button type="button" class="tool-tab active" id="tab-knitting" onclick="switchToolTab('knitting')">
+          <button type="button" class="tool-tab active" id="tab-knitting">
             <span class="status-dot" id="dot-knitting"></span>
             <i class="fas fa-table tab-icon"></i>
             <span class="tab-title">Knitting Chart Generator</span>
           </button>
-          <button type="button" class="tool-tab" id="tab-punchcard" onclick="switchToolTab('punchcard')">
+          <button type="button" class="tool-tab" id="tab-punchcard">
             <span class="status-dot" id="dot-punchcard"></span>
             <i class="fas fa-qrcode tab-icon"></i>
             <span class="tab-title">Punchcard Scanner</span>
@@ -83,17 +86,17 @@
             <span id="workspace-url-text">softwear-lab.github.io/knitting-chart-generator/</span>
           </div>
           <div class="browser-actions">
-            <button type="button" class="browser-btn" onclick="openToolInfoModal()" title="Tool Information" id="btn-info-iframe"><i class="fas fa-info-circle"></i></button>
-            <button type="button" class="browser-btn" onclick="refreshActiveIframe()" title="Reload Tool" id="btn-refresh-iframe"><i class="fas fa-redo"></i></button>
-            <button type="button" class="browser-btn" onclick="openActiveToolExternal()" title="Open in New Tab" id="btn-external-iframe"><i class="fas fa-external-link-alt"></i></button>
-            <button type="button" class="browser-btn" onclick="toggleWorkspaceFullscreen()" title="Maximize Fullscreen" id="btn-fullscreen-iframe"><i class="fas fa-expand"></i></button>
+            <button type="button" class="browser-btn" title="Tool Information" id="btn-info-iframe"><i class="fas fa-info-circle"></i></button>
+            <button type="button" class="browser-btn" title="Reload Tool" id="btn-refresh-iframe"><i class="fas fa-redo"></i></button>
+            <button type="button" class="browser-btn" title="Open in New Tab" id="btn-external-iframe"><i class="fas fa-external-link-alt"></i></button>
+            <button type="button" class="browser-btn" title="Maximize Fullscreen" id="btn-fullscreen-iframe"><i class="fas fa-expand"></i></button>
           </div>
         </div>
 
         <div class="browser-viewport workspace-viewport">
           <!-- Tool Iframes -->
           <iframe id="iframe-knitting" class="tool-iframe active" src="https://softwear-lab.github.io/knitting-chart-generator/" title="Knitting Chart Generator"></iframe>
-          <iframe id="iframe-punchcard" class="tool-iframe" src="https://softwear-lab.github.io/punchcard-scanner/" title="Punchcard Scanner" allow="accelerometer; gyroscope; magnetometer; camera; microphone; autoplay; clipboard-write"></iframe>
+          <iframe id="iframe-punchcard" class="tool-iframe" src="https://softwear-lab.github.io/punchcard-scanner/" title="Punchcard Scanner" allow="accelerometer *; gyroscope *; magnetometer *; camera *; microphone *; autoplay *; clipboard-write *"></iframe>
         </div>
       </div>
 

@@ -228,6 +228,134 @@ body {
   color: var(--color-blue);
   transform: translateY(-2px);
 }
+.theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: var(--transition-fast);
+  outline: none;
+}
+
+.theme-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: rotate(15deg) scale(1.05);
+  color: var(--color-turquoise);
+}
+
+.theme-toggle-btn i {
+  pointer-events: none;
+}
+
+/* Light Theme Variable & Component Overrides */
+[data-theme="light"] {
+  --bg-dark: #f8fafc;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --bg-card-hover: #ffffff;
+  --border-color: rgba(15, 23, 42, 0.12);
+  --border-color-active: rgba(37, 99, 235, 0.5);
+
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+
+  --color-blue: #2563eb;
+  --color-turquoise: #0d9488;
+  --color-green: #16a34a;
+
+  --gradient-main: linear-gradient(135deg, #2563eb 0%, #0d9488 50%, #16a34a 100%);
+  --gradient-card: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(13, 148, 136, 0.05) 50%, rgba(22, 163, 74, 0.05) 100%);
+  --gradient-text: linear-gradient(135deg, #1e40af 0%, #0d9488 50%, #15803d 100%);
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 8px 30px rgba(15, 23, 42, 0.08);
+  --shadow-glow: 0 0 30px rgba(13, 148, 136, 0.15);
+}
+
+html[data-theme="light"],
+body[data-theme="light"],
+[data-theme="light"] body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .header {
+  background: rgba(248, 250, 252, 0.9) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+[data-theme="light"] .theme-toggle-btn {
+  background: rgba(15, 23, 42, 0.06) !important;
+  border-color: rgba(15, 23, 42, 0.15) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .theme-toggle-btn:hover {
+  background: rgba(15, 23, 42, 0.12) !important;
+  color: #0284c7 !important;
+}
+
+[data-theme="light"] .browser-wrapper {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.15) !important;
+}
+
+[data-theme="light"] .browser-bar {
+  background: #e2e8f0 !important;
+  border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+[data-theme="light"] .browser-address {
+  background: #ffffff !important;
+  color: #334155 !important;
+  border-color: rgba(15, 23, 42, 0.15) !important;
+}
+
+[data-theme="light"] .browser-btn {
+  color: #475569 !important;
+}
+
+[data-theme="light"] .browser-btn:hover {
+  background: rgba(15, 23, 42, 0.08) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .tool-tab {
+  background: #cbd5e1 !important;
+  color: #334155 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+[data-theme="light"] .tool-tab.active {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-top-color: #0d9488 !important;
+  box-shadow: 0 -4px 15px rgba(13, 148, 136, 0.12) !important;
+}
+
+[data-theme="light"] dialog.about-dialog,
+[data-theme="light"] dialog.tool-info-dialog {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.15) !important;
+}
+
+[data-theme="light"] .dialog-close-btn {
+  background: rgba(15, 23, 42, 0.06) !important;
+  color: #475569 !important;
+}
+
+[data-theme="light"] .dialog-close-btn:hover {
+  background: rgba(15, 23, 42, 0.12) !important;
+  color: #0f172a !important;
+}
 
 /* Badge & Buttons */
 .badge {
@@ -993,14 +1121,19 @@ dialog.about-dialog::backdrop {
   margin: 0 auto;
 }
 
-/* Tool Switcher Control Bar & Tabs */
+/* Tool Switcher Control Bar & Tabs (Seamless Flush & Horizontally Scrollable) */
 .tool-switcher-bar {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
   scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  padding-left: 0;
 }
 
 .tool-switcher-bar::-webkit-scrollbar {
@@ -1009,29 +1142,32 @@ dialog.about-dialog::backdrop {
 
 .tool-tabs-container {
   display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  width: 100%;
-  min-height: 44px;
+  gap: 2px;
+  align-items: flex-end;
+  min-width: max-content;
+  flex-wrap: nowrap;
+  min-height: 40px;
 }
 
 .tool-tab {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.65rem 1.25rem;
-  background: rgba(17, 24, 39, 0.7);
+  padding: 0.6rem 1.25rem;
+  background: rgba(17, 24, 39, 0.6);
   border: 1px solid var(--border-color);
-  border-bottom: none;
-  border-radius: 12px 12px 0 0;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 10px 10px 0 0;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 500;
   cursor: pointer;
   transition: var(--transition-fast);
   user-select: none;
   position: relative;
+  margin-bottom: -1px;
+  z-index: 1;
 }
 
 .tool-tab:hover {
@@ -1040,11 +1176,13 @@ dialog.about-dialog::backdrop {
 }
 
 .tool-tab.active {
-  background: #111827;
+  background: #1f2937;
   color: var(--text-main);
   border-color: var(--border-color-active);
+  border-bottom: 1px solid #1f2937;
   border-top: 2px solid var(--color-turquoise);
   box-shadow: 0 -4px 15px rgba(45, 212, 191, 0.15);
+  z-index: 10;
 }
 
 .tab-icon {
@@ -1091,7 +1229,7 @@ dialog.about-dialog::backdrop {
 /* Main Viewport Stage */
 .workspace-stage {
   height: 620px;
-  border-radius: 16px;
+  border-radius: 0 16px 16px 16px;
   transition: height var(--transition-normal);
 }
 
@@ -1112,15 +1250,25 @@ dialog.about-dialog::backdrop {
 }
 
 .tool-iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   border: none;
-  display: none;
   background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 1;
+  transition: opacity var(--transition-fast);
 }
 
 .tool-iframe.active {
-  display: block;
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  z-index: 2;
 }
 
 .btn-power-off {
@@ -1414,7 +1562,7 @@ dialog.about-dialog {
   }
 
   .workspace-stage {
-    height: clamp(380px, 50vh, 480px);
+    height: clamp(560px, 75vh, 720px);
   }
 
   .browser-address {
@@ -1484,8 +1632,8 @@ dialog.about-dialog {
   }
 
   .workspace-stage {
-    height: clamp(320px, 45vh, 420px);
-    border-radius: 12px;
+    height: clamp(580px, 82vh, 780px);
+    border-radius: 0 12px 12px 12px;
   }
 
   .launchpad-card {
