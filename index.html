@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Umami Analytics -->
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="26bbc811-1931-4583-ba8a-31b474a0b76c"></script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="26bbc811-1931-4583-ba8a-31b474a0b76c" data-domains="softwear-lab.github.io"></script>
 </head>
 <body>
 
@@ -37,10 +37,10 @@
         <span class="logo-text">softwear<span>.lab</span></span>
       </div>
       <nav class="nav">
-        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch to Light Theme" title="Switch to Light Theme">
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch to Light Theme" title="Switch to Light Theme" data-umami-event="toggle-theme">
           <i class="fas fa-sun"></i>
         </button>
-        <button type="button" class="nav-link nav-btn" id="nav-about-btn">About</button>
+        <button type="button" class="nav-link nav-btn" id="nav-about-btn" data-umami-event="open-about-modal">About</button>
         <a href="#workspace" class="nav-link active" id="nav-tools-link">Tools</a>
       </nav>
     </div>
@@ -60,12 +60,12 @@
       <!-- Tool Switcher / Control Bar -->
       <div class="tool-switcher-bar" id="tool-switcher-bar">
         <div class="tool-tabs-container" id="tool-tabs">
-          <button type="button" class="tool-tab active" id="tab-knitting">
+          <button type="button" class="tool-tab active" id="tab-knitting" data-umami-event="switch-tool-tab" data-umami-event-tool="knitting">
             <span class="status-dot" id="dot-knitting"></span>
             <i class="fas fa-table tab-icon"></i>
             <span class="tab-title">Knitting Chart Generator</span>
           </button>
-          <button type="button" class="tool-tab" id="tab-punchcard">
+          <button type="button" class="tool-tab" id="tab-punchcard" data-umami-event="switch-tool-tab" data-umami-event-tool="punchcard">
             <span class="status-dot" id="dot-punchcard"></span>
             <i class="fas fa-qrcode tab-icon"></i>
             <span class="tab-title">Punchcard Scanner</span>
@@ -86,10 +86,10 @@
             <span id="workspace-url-text">softwear-lab.github.io/knitting-chart-generator/</span>
           </div>
           <div class="browser-actions">
-            <button type="button" class="browser-btn" title="Tool Information" id="btn-info-iframe"><i class="fas fa-info-circle"></i></button>
-            <button type="button" class="browser-btn" title="Reload Tool" id="btn-refresh-iframe"><i class="fas fa-redo"></i></button>
-            <button type="button" class="browser-btn" title="Open in New Tab" id="btn-external-iframe"><i class="fas fa-external-link-alt"></i></button>
-            <button type="button" class="browser-btn" title="Maximize Fullscreen" id="btn-fullscreen-iframe"><i class="fas fa-expand"></i></button>
+            <button type="button" class="browser-btn" title="Tool Information" id="btn-info-iframe" data-umami-event="open-tool-info-modal"><i class="fas fa-info-circle"></i></button>
+            <button type="button" class="browser-btn" title="Reload Tool" id="btn-refresh-iframe" data-umami-event="reload-tool"><i class="fas fa-redo"></i></button>
+            <button type="button" class="browser-btn" title="Open in New Tab" id="btn-external-iframe" data-umami-event="open-tool-external"><i class="fas fa-external-link-alt"></i></button>
+            <button type="button" class="browser-btn" title="Maximize Fullscreen" id="btn-fullscreen-iframe" data-umami-event="toggle-fullscreen"><i class="fas fa-expand"></i></button>
           </div>
         </div>
 
@@ -106,8 +106,8 @@
     <footer class="footer">
       <p>&copy; 2026 Softwear Lab. All rights reserved. Created with <i class="fas fa-heart" style="color: var(--accent-rose);"></i> for craft and code.</p>
       <div class="footer-links">
-        <a href="https://github.com/softwear-lab" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
-        <a href="https://instagram.com/softwear.lab" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i> Instagram</a>
+        <a href="https://github.com/softwear-lab" target="_blank" rel="noopener noreferrer" data-umami-event="outbound-link" data-umami-event-destination="github"><i class="fab fa-github"></i> GitHub</a>
+        <a href="https://instagram.com/softwear.lab" target="_blank" rel="noopener noreferrer" data-umami-event="outbound-link" data-umami-event-destination="instagram"><i class="fab fa-instagram"></i> Instagram</a>
       </div>
     </footer>
   </div>
@@ -135,10 +135,10 @@
             Hi, I'm Anna. I design and build open-source utilities at the intersection of knitting, craft, and digital fabrication. By turning logic into stitches and hardware scans into design data, I create tools to help makers bridge the tactile and the technical.
           </p>
           <div class="dialog-actions">
-            <a href="https://github.com/softwear-lab" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <a href="https://github.com/softwear-lab" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-umami-event="outbound-link" data-umami-event-destination="github" data-umami-event-source="about-modal">
               <i class="fab fa-github"></i> Visit GitHub Profile
             </a>
-            <a href="https://instagram.com/softwear.lab" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <a href="https://instagram.com/softwear.lab" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-umami-event="outbound-link" data-umami-event-destination="instagram" data-umami-event-source="about-modal">
               <i class="fab fa-instagram"></i> Follow on Instagram
             </a>
             <button type="button" class="btn btn-secondary" onclick="closeAboutModal()">
@@ -171,7 +171,7 @@
         </p>
 
         <div class="tool-info-footer">
-          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="info-modal-link">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="info-modal-link" data-umami-event="open-tool-external" data-umami-event-source="tool-info-modal">
             Open App in New Tab <i class="fas fa-external-link-alt"></i>
           </a>
           <button type="button" class="btn btn-secondary btn-sm" onclick="closeToolInfoModal()">

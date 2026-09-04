@@ -45,6 +45,19 @@ function resolveToolUrl(toolId) {
   return info.url;
 }
 
+/**
+ * Safely tracks custom events with Umami Analytics
+ */
+function trackEvent(eventName, eventData = {}) {
+  if (window.umami && typeof window.umami.track === 'function') {
+    try {
+      window.umami.track(eventName, eventData);
+    } catch (err) {
+      // Silently ignore in dev/offline environments
+    }
+  }
+}
+
 // ==========================================================================
 // 2. Core Interactive Functions (Defined BEFORE usage)
 // ==========================================================================
@@ -52,12 +65,16 @@ function resolveToolUrl(toolId) {
 /**
  * Switch workspace stage focus between tool tabs (with local CORS / path fallback)
  */
-function switchToolTab(toolId) {
+function switchToolTab(toolId, isUserAction = false) {
   const info = toolCatalog[toolId];
   if (!info) return;
 
   activeToolId = toolId;
   const targetUrl = resolveToolUrl(toolId);
+
+  if (isUserAction) {
+    trackEvent('switch-tool-tab', { tool: toolId, name: info.name });
+  }
 
   // 1. Ensure iframe src is set for current environment
   const iframe = document.getElementById(`iframe-${toolId}`);
@@ -109,6 +126,8 @@ function switchToolTab(toolId) {
 function refreshActiveIframe() {
   if (!activeToolId) return;
 
+  trackEvent('reload-tool', { tool: activeToolId });
+
   const iframe = document.getElementById(`iframe-${activeToolId}`);
   if (iframe) {
     const targetUrl = resolveToolUrl(activeToolId);
@@ -125,6 +144,7 @@ function refreshActiveIframe() {
 function openActiveToolExternal() {
   const targetUrl = resolveToolUrl(activeToolId);
   if (targetUrl) {
+    trackEvent('open-tool-external', { tool: activeToolId, url: targetUrl });
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
   }
 }
@@ -141,10 +161,12 @@ function toggleWorkspaceFullscreen() {
     stage.classList.remove('fullscreen');
     if (btnIcon) btnIcon.className = 'fas fa-expand';
     document.body.style.overflow = '';
+    trackEvent('toggle-fullscreen', { fullscreen: false, tool: activeToolId });
   } else {
     stage.classList.add('fullscreen');
     if (btnIcon) btnIcon.className = 'fas fa-compress';
     document.body.style.overflow = 'hidden';
+    trackEvent('toggle-fullscreen', { fullscreen: true, tool: activeToolId });
   }
 }
 
@@ -152,6 +174,7 @@ function toggleWorkspaceFullscreen() {
 // 3. Modal Dialog Handlers
 // ==========================================================================
 function openAboutModal() {
+  trackEvent('open-about-modal');
   const dialog = document.getElementById('about-dialog');
   if (dialog) {
     if (typeof dialog.showModal === 'function') {
@@ -176,6 +199,8 @@ function closeAboutModal() {
 function openToolInfoModal() {
   const info = toolCatalog[activeToolId];
   if (!info) return;
+
+  trackEvent('open-tool-info-modal', { tool: activeToolId, name: info.name });
 
   const dialog = document.getElementById('tool-info-dialog');
   const titleEl = document.getElementById('info-modal-title');
@@ -218,6 +243,7 @@ let currentThemeState = 'dark';
  */
 function toggleTheme() {
   const targetTheme = currentThemeState === 'light' ? 'dark' : 'light';
+  trackEvent('toggle-theme', { theme: targetTheme });
   applyTheme(targetTheme);
 }
 
@@ -282,6 +308,7 @@ initTheme();
 // ==========================================================================
 // 5. Global Window Exports (Immediately bound to window object)
 // ==========================================================================
+window.trackEvent = trackEvent;
 window.toggleTheme = toggleTheme;
 window.applyTheme = applyTheme;
 window.switchToolTab = switchToolTab;
@@ -310,10 +337,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Bind tool tabs
   const tabKnitting = document.getElementById('tab-knitting');
-  if (tabKnitting) tabKnitting.addEventListener('click', () => switchToolTab('knitting'));
+  if (tabKnitting) tabKnitting.addEventListener('click', () => switchToolTab('knitting', true));
 
   const tabPunchcard = document.getElementById('tab-punchcard');
-  if (tabPunchcard) tabPunchcard.addEventListener('click', () => switchToolTab('punchcard'));
+  if (tabPunchcard) tabPunchcard.addEventListener('click', () => switchToolTab('punchcard', true));
 
   // Bind browser toolbar action buttons
   const infoBtn = document.getElementById('btn-info-iframe');
