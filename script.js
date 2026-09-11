@@ -2,6 +2,7 @@
 
 // 1. State tracking & tool metadata mapping
 let activeToolId = 'knitting';
+let activeViewId = 'studio';
 
 const toolCatalog = {
   knitting: {
@@ -25,6 +26,27 @@ const toolCatalog = {
     displayUrl: 'softwear-lab.github.io/punchcard-scanner/'
   }
 };
+
+// 1b. Blog files directory: all post properties and content live directly in blog/*.md files
+const blogFiles = [
+  'blog/digitizing-vintage-knitting-patterns.md',
+  'blog/from-pixels-to-stitches.md'
+];
+
+let blogCatalog = [];
+let currentBlogSlug = '';
+let blogCatalogPromise = null;
+
+// 1c. Useful Resources directory: all category sections and links live in resources/*.md files
+const resourceFiles = [
+  'resources/machine-knitting-hardware.md',
+  'resources/algorithmic-textiles.md',
+  'resources/pixel-art-palettes.md',
+  'resources/readings-theory.md'
+];
+
+let resourcesCatalog = [];
+let resourcesCatalogPromise = null;
 
 /**
  * Resolves optimal tool URL based on current origin & local development environment
@@ -61,6 +83,555 @@ function trackEvent(eventName, eventData = {}) {
 // ==========================================================================
 // 2. Core Interactive Functions (Defined BEFORE usage)
 // ==========================================================================
+
+/**
+ * Switch main view between 'studio', 'blog', and 'resources'
+ */
+function switchMainView(viewId, isUserAction = false) {
+  const validViews = ['studio', 'blog', 'resources'];
+  if (!validViews.includes(viewId)) return;
+
+  activeViewId = viewId;
+
+  if (isUserAction) {
+    trackEvent('switch-view', { view: viewId });
+  }
+
+  // 1. Toggle active content view section
+  const allViews = document.querySelectorAll('.content-view');
+  allViews.forEach(view => {
+    if (view.id === `view-${viewId}`) {
+      view.classList.add('active');
+    } else {
+      view.classList.remove('active');
+    }
+  });
+
+  // 2. Toggle active state on sidebar navigation buttons
+  const allNavItems = document.querySelectorAll('.sidebar-nav-item');
+  allNavItems.forEach(item => {
+    if (item.dataset.view === viewId) {
+      item.classList.add('active');
+    } else {
+      item.classList.remove('active');
+    }
+  });
+
+  // 3. Update URL hash without jumping
+  if (window.location.hash !== `#${viewId}`) {
+    try {
+      history.replaceState(null, '', `#${viewId}`);
+    } catch (e) {
+      window.location.hash = `#${viewId}`;
+    }
+  }
+
+  // 4. Close mobile sidebar drawer if open
+  closeSidebar();
+
+  // 5. If switching to studio, ensure active tool iframe is rendered
+  if (viewId === 'studio') {
+    switchToolTab(activeToolId || 'knitting', false);
+  } else if (viewId === 'blog') {
+    loadBlogEntry(currentBlogSlug, false);
+  } else if (viewId === 'resources') {
+    loadResources();
+  }
+}
+
+/**
+ * Mobile sidebar drawer controllers
+ */
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  if (!sidebar) return;
+  if (sidebar.classList.contains('open')) {
+    closeSidebar();
+  } else {
+    openSidebar();
+  }
+}
+
+function openSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  if (sidebar) sidebar.classList.add('open');
+  if (backdrop) backdrop.classList.add('active');
+  trackEvent('open-sidebar');
+}
+
+function closeSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  if (sidebar) sidebar.classList.remove('open');
+  if (backdrop) backdrop.classList.remove('active');
+}
+
+/**
+ * Parse YAML-style frontmatter from markdown files
+ */
+function parseFrontmatter(mdText) {
+  const normalized = mdText.replace(/\r\n/g, '\n');
+  if (!normalized.startsWith('---')) {
+    return { meta: {}, content: mdText };
+  }
+  const endIndex = normalized.indexOf('\n---', 3);
+  if (endIndex === -1) {
+    return { meta: {}, content: mdText };
+  }
+  const yamlBlock = normalized.substring(3, endIndex).trim();
+  const content = normalized.substring(endIndex + 4).trim();
+
+  // If js-yaml CDN library is available, use standard YAML parsing
+  if (window.jsyaml && typeof window.jsyaml.load === 'function') {
+    try {
+      const meta = window.jsyaml.load(yamlBlock) || {};
+      return { meta, content };
+    } catch (e) {
+      console.warn('jsyaml parsing failed, falling back to manual parser:', e);
+    }
+  }
+
+  // Built-in fallback parser supporting nested lists of objects and primitives
+  const meta = {};
+  const lines = yamlBlock.split('\n');
+  let currentKey = null;
+  let currentList = null;
+  let currentObj = null;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+
+    // List item (e.g. "  - name: ...")
+    if (trimmed.startsWith('- ') && currentKey) {
+      if (!Array.isArray(meta[currentKey])) {
+        meta[currentKey] = [];
+      }
+      currentList = meta[currentKey];
+      const itemContent = trimmed.substring(2).trim();
+      const colonIdx = itemContent.indexOf(':');
+      if (colonIdx !== -1) {
+        currentObj = {};
+        const k = itemContent.substring(0, colonIdx).trim();
+        const v = itemContent.substring(colonIdx + 1).trim().replace(/^['"]|['"]$/g, '');
+        currentObj[k] = v;
+        currentList.push(currentObj);
+      } else {
+        currentObj = null;
+        currentList.push(itemContent.replace(/^['"]|['"]$/g, ''));
+      }
+      continue;
+    }
+
+    // Property of list object (e.g. "    url: ...")
+    if (line.startsWith(' ') || line.startsWith('\t')) {
+      if (currentObj && trimmed.includes(':')) {
+        const colonIdx = trimmed.indexOf(':');
+        const k = trimmed.substring(0, colonIdx).trim();
+        const v = trimmed.substring(colonIdx + 1).trim().replace(/^['"]|['"]$/g, '');
+        currentObj[k] = v;
+        continue;
+      }
+    }
+
+    // Top-level key: value
+    const colonIdx = trimmed.indexOf(':');
+    if (colonIdx !== -1) {
+      const key = trimmed.substring(0, colonIdx).trim();
+      let val = trimmed.substring(colonIdx + 1).trim();
+      currentKey = key;
+      currentObj = null;
+
+      if (!val) {
+        meta[key] = [];
+        continue;
+      }
+
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.substring(1, val.length - 1);
+      } else if (val.startsWith('[') && val.endsWith(']')) {
+        try {
+          val = JSON.parse(val.replace(/'/g, '"'));
+        } catch (e) {
+          val = val.substring(1, val.length - 1).split(',').map(s => s.trim().replace(/^['"]|['"]$/g, ''));
+        }
+      }
+      meta[key] = val;
+    }
+  }
+
+  return { meta, content };
+}
+
+/**
+ * Parses markdown to HTML using Marked if available, with built-in regex fallback
+ */
+function parseMarkdown(content) {
+  if (window.marked && typeof window.marked.parse === 'function') {
+    return window.marked.parse(content);
+  }
+
+  // Fallback regex markdown converter for offline/resilience
+  let html = content
+    .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+    .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+    .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+    .replace(/^\> (.*$)/gim, '<div class="article-callout info"><div class="callout-icon"><i class="fas fa-info-circle"></i></div><div class="callout-body">$1</div></div>')
+    .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/gim, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/```javascript([\s\S]*?)```/gim, '<div class="code-block-wrapper"><div class="code-block-header"><span class="code-lang"><i class="fas fa-code"></i> javascript</span></div><pre><code>$1</code></pre></div>')
+    .replace(/```([\s\S]*?)```/gim, '<div class="code-block-wrapper"><pre><code>$1</code></pre></div>')
+    .replace(/`([^`]+)`/gim, '<code>$1</code>')
+    .replace(/\n\n+/g, '</p><p>');
+
+  return `<p>${html}</p>`;
+}
+
+/**
+ * Asynchronously loads all markdown files in blogFiles, extracting all properties
+ * and content directly from the .md frontmatter into the in-memory catalog.
+ */
+async function ensureBlogCatalog() {
+  if (blogCatalog.length > 0) return blogCatalog;
+  if (blogCatalogPromise) return blogCatalogPromise;
+
+  blogCatalogPromise = (async () => {
+    const posts = [];
+    await Promise.all(blogFiles.map(async (filePath) => {
+      try {
+        const response = await fetch(filePath);
+        if (!response.ok) {
+          throw new Error(`HTTP error ${response.status}`);
+        }
+        const mdText = await response.text();
+        const { meta, content } = parseFrontmatter(mdText);
+        const fileSlug = filePath.replace(/^.*[\\\/]/, '').replace(/\.md$/, '');
+        const slug = meta.slug || fileSlug;
+
+        posts.push({
+          file: filePath,
+          rawMd: mdText,
+          content,
+          slug,
+          id: slug,
+          title: meta.title || fileSlug,
+          date: meta.date || '',
+          readingTime: meta.readingTime || '',
+          badge: meta.badge || 'Article',
+          badgeIcon: meta.badgeIcon || 'fas fa-file-alt',
+          author: meta.author || 'Anna (Softwear Lab)',
+          avatar: meta.avatar || 'https://avatars.githubusercontent.com/u/5852683?v=4',
+          tags: Array.isArray(meta.tags) ? meta.tags : [],
+          excerpt: meta.excerpt || '',
+          ctaTool: meta.ctaTool || 'punchcard',
+          ctaText: meta.ctaText || 'Launch Tool',
+          ...meta
+        });
+      } catch (err) {
+        console.warn(`Could not load blog post from ${filePath}:`, err);
+      }
+    }));
+
+    // Maintain consistent ordering defined in blogFiles
+    posts.sort((a, b) => blogFiles.indexOf(a.file) - blogFiles.indexOf(b.file));
+    blogCatalog = posts;
+
+    if (!currentBlogSlug && blogCatalog.length > 0) {
+      currentBlogSlug = blogCatalog[0].slug;
+    }
+    return blogCatalog;
+  })();
+
+  return blogCatalogPromise;
+}
+
+/**
+ * Renders blog post pills in the blog navigation bar
+ */
+function renderBlogPills() {
+  const container = document.getElementById('blog-posts-pills');
+  if (!container) return;
+
+  if (blogCatalog.length === 0) {
+    container.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Loading posts...</span>';
+    return;
+  }
+
+  container.innerHTML = blogCatalog.map(post => {
+    const isActive = post.slug === currentBlogSlug;
+    return `
+      <button type="button" 
+              class="blog-pill ${isActive ? 'active' : ''}" 
+              data-slug="${post.slug}" 
+              onclick="loadBlogEntry('${post.slug}', true)">
+        <i class="${post.badgeIcon || 'fas fa-file-alt'}"></i>
+        <span>${post.title}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+/**
+ * Renders parsed blog post into DOM article viewport
+ */
+function renderBlogPost(post) {
+  const viewport = document.getElementById('blog-article-viewport');
+  if (!viewport || !post) return;
+
+  const title = post.title || 'Untitled Article';
+  const date = post.date || '';
+  const readingTime = post.readingTime || '';
+  const badge = post.badge || 'Article';
+  const badgeIcon = post.badgeIcon || 'fas fa-file-alt';
+  const author = post.author || 'Anna (Softwear Lab)';
+  const avatar = post.avatar || 'https://avatars.githubusercontent.com/u/5852683?v=4';
+  const tags = Array.isArray(post.tags) ? post.tags : [];
+  const ctaTool = post.ctaTool || 'punchcard';
+  const ctaText = post.ctaText || 'Launch Tool';
+
+  const bodyHtml = parseMarkdown(post.content);
+  const tagsHtml = tags.map(t => `<span class="tag-pill">#${t.replace(/^#/, '')}</span>`).join('');
+
+  viewport.innerHTML = `
+    <article class="blog-article">
+      <!-- Article Header -->
+      <header class="article-header">
+        <div class="article-meta-tags">
+          <span class="article-badge"><i class="${badgeIcon}"></i> ${badge}</span>
+          <span class="article-reading-time"><i class="fas fa-clock"></i> ${readingTime}</span>
+        </div>
+        <h1 class="article-title">${title}</h1>
+        <div class="article-author-row">
+          <img src="${avatar}" alt="${author} avatar" class="author-avatar">
+          <div class="author-info">
+            <span class="author-name">${author}</span>
+            <span class="author-date">${date} &bull; Loaded from <code>${post.file}</code></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Article Body -->
+      <div class="article-content">
+        ${bodyHtml}
+
+        <!-- Interactive Callout / CTA -->
+        <div class="article-cta-box">
+          <div class="cta-content">
+            <span class="cta-badge"><i class="fas fa-laptop-code"></i> Interactive Studio</span>
+            <h3>Experience this tool live</h3>
+            <p>Test the interactive version directly in the studio stage.</p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="switchMainView('studio'); switchToolTab('${ctaTool}', true);">
+            <i class="${badgeIcon}"></i> ${ctaText}
+          </button>
+        </div>
+
+        <div class="article-footer-tags">
+          ${tagsHtml}
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+/**
+ * Fetch and display markdown entry from blog/*.md
+ */
+async function loadBlogEntry(slug, isUserAction = false) {
+  const viewport = document.getElementById('blog-article-viewport');
+  if (viewport && blogCatalog.length === 0) {
+    viewport.innerHTML = `
+      <div class="blog-loading">
+        <i class="fas fa-spinner fa-spin"></i> Reading markdown entries from <code>blog/*.md</code>...
+      </div>
+    `;
+  }
+
+  const posts = await ensureBlogCatalog();
+
+  if (!posts || posts.length === 0) {
+    if (viewport) {
+      viewport.innerHTML = `
+        <div class="article-callout">
+          <div class="callout-icon"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="callout-body">
+            <strong>Unable to load markdown files from <code>blog/*.md</code></strong><br>
+            If you are opening this file locally via <code>file://</code>, modern browsers restrict local file fetch requests.
+            Please run a local server (e.g. <code>python3 -m http.server</code>) or view on GitHub Pages.
+          </div>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  const targetSlug = slug || currentBlogSlug || posts[0].slug;
+  const post = posts.find(p => p.slug === targetSlug) || posts[0];
+  currentBlogSlug = post.slug;
+
+  if (isUserAction) {
+    trackEvent('read-blog-post', { slug: post.slug, title: post.title });
+    try {
+      history.replaceState(null, '', `#blog/${post.slug}`);
+    } catch (e) {}
+  }
+
+  renderBlogPills();
+  renderBlogPost(post);
+}
+
+/**
+ * Extracts resource items either from parsed frontmatter items array
+ * or falls back to parsing markdown link headings and tags
+ */
+function extractResourceItems(meta, content) {
+  if (Array.isArray(meta.items) && meta.items.length > 0) {
+    return meta.items;
+  }
+  const items = [];
+  const regex = /###\s+\[([^\]]+)\]\(([^)]+)\)\s*\n([^\n`]+)(?:\n`([^`]+)`)?/g;
+  let match;
+  while ((match = regex.exec(content)) !== null) {
+    items.push({
+      name: match[1].trim(),
+      url: match[2].trim(),
+      desc: match[3].trim(),
+      tag: match[4] ? match[4].trim() : 'Resource'
+    });
+  }
+  return items;
+}
+
+/**
+ * Asynchronously loads all markdown files in resourceFiles, extracting category
+ * metadata and link items directly from resources/*.md files.
+ */
+async function ensureResourcesCatalog() {
+  if (resourcesCatalog.length > 0) return resourcesCatalog;
+  if (resourcesCatalogPromise) return resourcesCatalogPromise;
+
+  resourcesCatalogPromise = (async () => {
+    const categories = [];
+    await Promise.all(resourceFiles.map(async (filePath) => {
+      try {
+        const response = await fetch(filePath);
+        if (!response.ok) {
+          throw new Error(`HTTP error ${response.status}`);
+        }
+        const mdText = await response.text();
+        const { meta, content } = parseFrontmatter(mdText);
+        const fileSlug = filePath.replace(/^.*[\\\/]/, '').replace(/\.md$/, '');
+        const items = extractResourceItems(meta, content);
+
+        categories.push({
+          file: filePath,
+          slug: fileSlug,
+          title: meta.title || fileSlug,
+          description: meta.description || '',
+          icon: meta.icon || 'fas fa-bookmark',
+          items: items,
+          content: content
+        });
+      } catch (err) {
+        console.warn(`Could not load resource section from ${filePath}:`, err);
+      }
+    }));
+
+    // Maintain file array order
+    categories.sort((a, b) => resourceFiles.indexOf(a.file) - resourceFiles.indexOf(b.file));
+    resourcesCatalog = categories;
+    return resourcesCatalog;
+  })();
+
+  return resourcesCatalogPromise;
+}
+
+/**
+ * Renders all resource categories into #resources-grid
+ */
+function renderResources(categories) {
+  const container = document.getElementById('resources-grid');
+  if (!container) return;
+
+  if (!categories || categories.length === 0) {
+    container.innerHTML = `
+      <div class="article-callout" style="grid-column: 1 / -1;">
+        <div class="callout-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="callout-body">
+          <strong>Unable to load resources from <code>resources/*.md</code></strong><br>
+          If you are opening this file locally via <code>file://</code>, modern browsers restrict local file fetch requests.
+          Please run a local server (e.g. <code>python3 -m http.server</code>) or view on GitHub Pages.
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = categories.map(cat => {
+    const itemsHtml = cat.items.map(item => {
+      const eventName = item.event || item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      return `
+        <li class="resource-item">
+          <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="resource-link" data-umami-event="outbound-resource" data-umami-event-resource="${eventName}">
+            <div class="resource-info">
+              <span class="resource-name">${item.name} <i class="fas fa-external-link-alt"></i></span>
+              <p class="resource-desc">${item.desc}</p>
+              <span class="resource-tag">${item.tag}</span>
+            </div>
+          </a>
+        </li>
+      `;
+    }).join('');
+
+    return `
+      <div class="resource-category-card">
+        <div class="category-header">
+          <span class="category-icon"><i class="${cat.icon}"></i></span>
+          <div>
+            <h2 class="category-title">${cat.title}</h2>
+            <p class="category-desc">${cat.description}</p>
+          </div>
+        </div>
+        <ul class="resource-list">
+          ${itemsHtml}
+        </ul>
+      </div>
+    `;
+  }).join('');
+}
+
+/**
+ * Loads and displays resource categories
+ */
+async function loadResources() {
+  const container = document.getElementById('resources-grid');
+  if (container && resourcesCatalog.length === 0) {
+    container.innerHTML = `
+      <div class="blog-loading" style="grid-column: 1 / -1;">
+        <i class="fas fa-spinner fa-spin"></i> Reading resource entries from <code>resources/*.md</code>...
+      </div>
+    `;
+  }
+  const categories = await ensureResourcesCatalog();
+  renderResources(categories);
+}
+
+/**
+ * Handle browser back/forward or hash changes
+ */
+function handleHashChange() {
+  const fullHash = window.location.hash.replace('#', '').toLowerCase();
+  if (fullHash.startsWith('blog/')) {
+    const slug = fullHash.replace('blog/', '');
+    switchMainView('blog', false);
+    loadBlogEntry(slug, false);
+  } else if (fullHash === 'studio' || fullHash === 'blog' || fullHash === 'resources') {
+    switchMainView(fullHash, false);
+  }
+}
 
 /**
  * Switch workspace stage focus between tool tabs (with local CORS / path fallback)
@@ -311,7 +882,12 @@ initTheme();
 window.trackEvent = trackEvent;
 window.toggleTheme = toggleTheme;
 window.applyTheme = applyTheme;
+window.switchMainView = switchMainView;
+window.loadBlogEntry = loadBlogEntry;
 window.switchToolTab = switchToolTab;
+window.toggleSidebar = toggleSidebar;
+window.openSidebar = openSidebar;
+window.closeSidebar = closeSidebar;
 window.refreshActiveIframe = refreshActiveIframe;
 window.openActiveToolExternal = openActiveToolExternal;
 window.toggleWorkspaceFullscreen = toggleWorkspaceFullscreen;
@@ -319,6 +895,9 @@ window.openAboutModal = openAboutModal;
 window.closeAboutModal = closeAboutModal;
 window.openToolInfoModal = openToolInfoModal;
 window.closeToolInfoModal = closeToolInfoModal;
+window.ensureBlogCatalog = ensureBlogCatalog;
+window.loadResources = loadResources;
+window.ensureResourcesCatalog = ensureResourcesCatalog;
 
 // ==========================================================================
 // 6. DOM Initialization & Event Listeners
@@ -326,6 +905,10 @@ window.closeToolInfoModal = closeToolInfoModal;
 document.addEventListener('DOMContentLoaded', () => {
   // Sync current theme state with DOM elements
   applyTheme(currentThemeState);
+
+  // Pre-load blog entries and resources from markdown frontmatter
+  ensureBlogCatalog();
+  ensureResourcesCatalog();
 
   // Bind theme toggle button
   const themeBtn = document.getElementById('theme-toggle-btn');
@@ -335,7 +918,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const aboutBtn = document.getElementById('nav-about-btn');
   if (aboutBtn) aboutBtn.addEventListener('click', openAboutModal);
 
-  // Bind tool tabs
+  // Bind mobile sidebar toggle & backdrop
+  const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn');
+  if (sidebarToggleBtn) sidebarToggleBtn.addEventListener('click', toggleSidebar);
+
+  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+  if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeSidebar);
+
+  // Bind sidebar navigation items
+  const sidebarNavItems = document.querySelectorAll('.sidebar-nav-item');
+  sidebarNavItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const view = item.dataset.view;
+      if (view) switchMainView(view, true);
+    });
+  });
+
+  // Bind tool tabs inside Tool Studio
   const tabKnitting = document.getElementById('tab-knitting');
   if (tabKnitting) tabKnitting.addEventListener('click', () => switchToolTab('knitting', true));
 
@@ -388,17 +987,33 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Pre-load active tool
+  // Bind browser back/forward or hash change listener
+  window.addEventListener('hashchange', handleHashChange);
+
+  // Initialize view from URL hash or default to 'studio'
+  const initialHash = window.location.hash.replace('#', '').toLowerCase();
+  if (initialHash.startsWith('blog/')) {
+    const slug = initialHash.replace('blog/', '');
+    switchMainView('blog', false);
+    loadBlogEntry(slug, false);
+  } else if (initialHash === 'blog' || initialHash === 'resources' || initialHash === 'studio') {
+    switchMainView(initialHash, false);
+  } else {
+    switchMainView('studio', false);
+  }
+
+  // Pre-load active tool inside studio
   switchToolTab('knitting');
 });
 
-// Global key bindings (Escape key closes fullscreen or modal)
+// Global key bindings (Escape key closes fullscreen, drawer, or modals)
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     const stage = document.getElementById('workspace-stage');
     if (stage && stage.classList.contains('fullscreen')) {
       toggleWorkspaceFullscreen();
     } else {
+      closeSidebar();
       closeAboutModal();
       closeToolInfoModal();
     }

@@ -12,10 +12,15 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap" rel="stylesheet">
   
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=5">
+  
+  <!-- Marked.js for Markdown parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- js-yaml for YAML frontmatter parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
   
   <!-- Main JavaScript File -->
-  <script src="script.js?v=2" defer></script>
+  <script src="script.js?v=6" defer></script>
   
   <!-- FontAwesome for Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -33,83 +38,176 @@
   <!-- Header / Navigation -->
   <header class="header">
     <div class="header-container">
-      <div class="logo">
-        <span class="logo-text">softwear<span>.lab</span></span>
+      <div class="header-left">
+        <button type="button" class="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-label="Toggle navigation menu" title="Toggle navigation menu" data-umami-event="toggle-sidebar">
+          <i class="fas fa-bars"></i>
+        </button>
+        <a href="#studio" class="logo" id="logo-link">
+          <span class="logo-text">softwear<span>.lab</span></span>
+        </a>
       </div>
       <nav class="nav">
         <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch to Light Theme" title="Switch to Light Theme" data-umami-event="toggle-theme">
           <i class="fas fa-sun"></i>
         </button>
         <button type="button" class="nav-link nav-btn" id="nav-about-btn" data-umami-event="open-about-modal">About</button>
-        <a href="#workspace" class="nav-link active" id="nav-tools-link">Tools</a>
       </nav>
     </div>
   </header>
 
-  <div class="container">
+  <!-- App Shell: Left Sidebar + Main Content Views -->
+  <div class="app-shell">
 
-    <!-- Tools Workspace Section -->
-    <section id="workspace" class="workspace-section">
-      <div class="workspace-header">
-        <h1 class="workspace-title">Tool <span class="gradient-text">Studio</span></h1>
-        <p class="workspace-subtitle">
-          Experiment and play with interactive tools I've created directly in the studio stage below.
-        </p>
-      </div>
+    <!-- Mobile sidebar overlay backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-      <!-- Tool Switcher / Control Bar -->
-      <div class="tool-switcher-bar" id="tool-switcher-bar">
-        <div class="tool-tabs-container" id="tool-tabs">
-          <button type="button" class="tool-tab active" id="tab-knitting" data-umami-event="switch-tool-tab" data-umami-event-tool="knitting">
-            <span class="status-dot" id="dot-knitting"></span>
-            <i class="fas fa-table tab-icon"></i>
-            <span class="tab-title">Knitting Chart Generator</span>
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-section-title">Navigation</div>
+        <nav class="sidebar-nav">
+          <button type="button" class="sidebar-nav-item active" id="nav-item-studio" data-view="studio" data-umami-event="switch-view" data-umami-event-view="studio">
+            <span class="nav-item-icon-wrapper"><i class="fas fa-laptop-code"></i></span>
+            <span class="nav-item-label">Tool Studio</span>
+            <span class="nav-item-pill">Live</span>
           </button>
-          <button type="button" class="tool-tab" id="tab-punchcard" data-umami-event="switch-tool-tab" data-umami-event-tool="punchcard">
-            <span class="status-dot" id="dot-punchcard"></span>
-            <i class="fas fa-qrcode tab-icon"></i>
-            <span class="tab-title">Punchcard Scanner</span>
+          <button type="button" class="sidebar-nav-item" id="nav-item-blog" data-view="blog" data-umami-event="switch-view" data-umami-event-view="blog">
+            <span class="nav-item-icon-wrapper"><i class="fas fa-newspaper"></i></span>
+            <span class="nav-item-label">Blog</span>
           </button>
-        </div>
+          <button type="button" class="sidebar-nav-item" id="nav-item-resources" data-view="resources" data-umami-event="switch-view" data-umami-event-view="resources">
+            <span class="nav-item-icon-wrapper"><i class="fas fa-bookmark"></i></span>
+            <span class="nav-item-label">Useful resources</span>
+          </button>
+        </nav>
       </div>
 
-      <!-- Main Iframe Workspace Viewport Stage -->
-      <div class="browser-wrapper workspace-stage" id="workspace-stage">
-        <div class="browser-bar">
-          <div class="browser-dots">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
+      <!-- Sidebar Bottom & Footer -->
+      <div class="sidebar-footer">
+        <div class="sidebar-profile-card">
+          <div class="profile-mini-avatar">
+            <img src="https://avatars.githubusercontent.com/u/5852683?v=4" alt="Anna avatar">
+            <span class="avatar-status-dot"></span>
           </div>
-          <div class="browser-address" id="workspace-address">
-            <i class="fas fa-lock"></i>
-            <span id="workspace-url-text">softwear-lab.github.io/knitting-chart-generator/</span>
-          </div>
-          <div class="browser-actions">
-            <button type="button" class="browser-btn" title="Tool Information" id="btn-info-iframe" data-umami-event="open-tool-info-modal"><i class="fas fa-info-circle"></i></button>
-            <button type="button" class="browser-btn" title="Reload Tool" id="btn-refresh-iframe" data-umami-event="reload-tool"><i class="fas fa-redo"></i></button>
-            <button type="button" class="browser-btn" title="Open in New Tab" id="btn-external-iframe" data-umami-event="open-tool-external"><i class="fas fa-external-link-alt"></i></button>
-            <button type="button" class="browser-btn" title="Maximize Fullscreen" id="btn-fullscreen-iframe" data-umami-event="toggle-fullscreen"><i class="fas fa-expand"></i></button>
+          <div class="profile-mini-meta">
+            <span class="profile-mini-name">Anna</span>
+            <span class="profile-mini-title">Craft &amp; Code</span>
           </div>
         </div>
 
-        <div class="browser-viewport workspace-viewport">
-          <!-- Tool Iframes -->
-          <iframe id="iframe-knitting" class="tool-iframe active" src="https://softwear-lab.github.io/knitting-chart-generator/" title="Knitting Chart Generator"></iframe>
-          <iframe id="iframe-punchcard" class="tool-iframe" src="https://softwear-lab.github.io/punchcard-scanner/" title="Punchcard Scanner" allow="accelerometer *; gyroscope *; magnetometer *; camera *; microphone *; autoplay *; clipboard-write *"></iframe>
+        <div class="sidebar-links">
+          <a href="https://github.com/softwear-lab" target="_blank" rel="noopener noreferrer" title="GitHub" data-umami-event="outbound-link" data-umami-event-destination="github">
+            <i class="fab fa-github"></i> <span>GitHub</span>
+          </a>
+          <a href="https://instagram.com/softwear.lab" target="_blank" rel="noopener noreferrer" title="Instagram" data-umami-event="outbound-link" data-umami-event-destination="instagram">
+            <i class="fab fa-instagram"></i> <span>Instagram</span>
+          </a>
+        </div>
+        <div class="sidebar-copy">
+          &copy; 2026 Softwear Lab
         </div>
       </div>
+    </aside>
 
-    </section>
+    <!-- Main Content Stage Area -->
+    <main class="main-content" id="main-content">
 
-    <!-- Footer -->
-    <footer class="footer">
-      <p>&copy; 2026 Softwear Lab. All rights reserved. Created with <i class="fas fa-heart" style="color: var(--accent-rose);"></i> for craft and code.</p>
-      <div class="footer-links">
-        <a href="https://github.com/softwear-lab" target="_blank" rel="noopener noreferrer" data-umami-event="outbound-link" data-umami-event-destination="github"><i class="fab fa-github"></i> GitHub</a>
-        <a href="https://instagram.com/softwear.lab" target="_blank" rel="noopener noreferrer" data-umami-event="outbound-link" data-umami-event-destination="instagram"><i class="fab fa-instagram"></i> Instagram</a>
-      </div>
-    </footer>
+      <!-- ================================================================= -->
+      <!-- VIEW 1: TOOL STUDIO (Browser fills out rest of the page)           -->
+      <!-- ================================================================= -->
+      <section id="view-studio" class="content-view active">
+        
+        <!-- Tool Switcher Control Bar -->
+        <div class="tool-switcher-bar" id="tool-switcher-bar">
+          <div class="tool-tabs-container" id="tool-tabs">
+            <button type="button" class="tool-tab active" id="tab-knitting" data-umami-event="switch-tool-tab" data-umami-event-tool="knitting">
+              <span class="status-dot" id="dot-knitting"></span>
+              <i class="fas fa-table tab-icon"></i>
+              <span class="tab-title">Knitting Chart Generator</span>
+            </button>
+            <button type="button" class="tool-tab" id="tab-punchcard" data-umami-event="switch-tool-tab" data-umami-event-tool="punchcard">
+              <span class="status-dot" id="dot-punchcard"></span>
+              <i class="fas fa-qrcode tab-icon"></i>
+              <span class="tab-title">Punchcard Scanner</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Iframe Workspace Viewport Stage (Fills remaining height) -->
+        <div class="browser-wrapper workspace-stage" id="workspace-stage">
+          <div class="browser-bar">
+            <div class="browser-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="browser-address" id="workspace-address">
+              <i class="fas fa-lock"></i>
+              <span id="workspace-url-text">softwear-lab.github.io/knitting-chart-generator/</span>
+            </div>
+            <div class="browser-actions">
+              <button type="button" class="browser-btn" title="Tool Information" id="btn-info-iframe" data-umami-event="open-tool-info-modal"><i class="fas fa-info-circle"></i></button>
+              <button type="button" class="browser-btn" title="Reload Tool" id="btn-refresh-iframe" data-umami-event="reload-tool"><i class="fas fa-redo"></i></button>
+              <button type="button" class="browser-btn" title="Open in New Tab" id="btn-external-iframe" data-umami-event="open-tool-external"><i class="fas fa-external-link-alt"></i></button>
+              <button type="button" class="browser-btn" title="Maximize Fullscreen" id="btn-fullscreen-iframe" data-umami-event="toggle-fullscreen"><i class="fas fa-expand"></i></button>
+            </div>
+          </div>
+
+          <div class="browser-viewport workspace-viewport">
+            <!-- Tool Iframes -->
+            <iframe id="iframe-knitting" class="tool-iframe active" src="https://softwear-lab.github.io/knitting-chart-generator/" title="Knitting Chart Generator" allow="accelerometer *; gyroscope *; magnetometer *; camera *; microphone *; autoplay *; clipboard-write *; fullscreen *"></iframe>
+            <iframe id="iframe-punchcard" class="tool-iframe" src="https://softwear-lab.github.io/punchcard-scanner/" title="Punchcard Scanner" allow="accelerometer *; gyroscope *; magnetometer *; camera *; microphone *; autoplay *; clipboard-write *; fullscreen *"></iframe>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 2: BLOG (Sample Blog Entry)                                  -->
+      <!-- ================================================================= -->
+      <section id="view-blog" class="content-view">
+        <div class="blog-container">
+          
+          <!-- Article Switcher Navigation -->
+          <div class="blog-nav-bar" id="blog-nav-bar">
+            <div class="blog-nav-heading"><i class="fas fa-folder-open"></i> Entries from <code>blog/*.md</code>:</div>
+            <div class="blog-posts-pills" id="blog-posts-pills"></div>
+          </div>
+
+          <!-- Dynamic Article Viewport populated from .md files -->
+          <div id="blog-article-viewport">
+            <div class="blog-loading" id="blog-loading">
+              <i class="fas fa-spinner fa-spin"></i> Reading markdown file...
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 3: USEFUL RESOURCES (Curated Links Directory)                -->
+      <!-- ================================================================= -->
+      <section id="view-resources" class="content-view">
+        <div class="resources-container">
+          
+          <header class="resources-header">
+            <div class="badge"><i class="fas fa-bookmark"></i> Curated Directory</div>
+            <h1 class="resources-title">Useful <span class="gradient-text">Resources</span></h1>
+            <p class="resources-subtitle">
+              A hand-picked collection of tools, documentation, open hardware projects, and research papers at the crossroads of textile craft and computer science.
+            </p>
+          </header>
+
+          <!-- Dynamic Resources Grid populated from resources/*.md -->
+          <div class="resources-grid" id="resources-grid">
+            <div class="blog-loading" id="resources-loading">
+              <i class="fas fa-spinner fa-spin"></i> Reading resource entries from <code>resources/*.md</code>...
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
 
   <!-- About Modal Dialog -->
