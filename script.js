@@ -1,5 +1,40 @@
 // Softwear Lab portfolio & interactive workspace script
 
+// Inline monochrome SVG icon helpers
+const SVG_ICONS = {
+  sun: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+  moon: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  grid: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>',
+  scan: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="9" cy="9" r="1.25"/><circle cx="15" cy="9" r="1.25"/><circle cx="9" cy="15" r="1.25"/><circle cx="15" cy="15" r="1.25"/></svg>',
+  terminal: '<svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
+  file: '<svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  clock: '<svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  external: '<svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+  expand: '<svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+  compress: '<svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+  chip: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>',
+  bezier: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><circle cx="12" cy="6" r="2.5"/><path d="M5 15.5C5 10.5 8 7.5 10 6.5"/><path d="M19 15.5C19 10.5 16 7.5 14 6.5"/></svg>',
+  palette: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0 0 20 2.5 2.5 0 0 0 2.5-2.5c0-.6-.2-1.1-.6-1.5a2 2 0 0 1 1.5-3.3H17a5 5 0 0 0 5-5c0-4.4-4.5-7.7-10-7.7z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/></svg>',
+  book: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+  bookmark: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+  studio: '<svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+  alert: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+};
+
+function mapFrontmatterIcon(iconName) {
+  if (!iconName) return SVG_ICONS.file;
+  const s = String(iconName).toLowerCase();
+  if (s.includes('qrcode') || s.includes('scan')) return SVG_ICONS.scan;
+  if (s.includes('terminal') || s.includes('code')) return SVG_ICONS.terminal;
+  if (s.includes('microchip') || s.includes('chip')) return SVG_ICONS.chip;
+  if (s.includes('bezier')) return SVG_ICONS.bezier;
+  if (s.includes('palette')) return SVG_ICONS.palette;
+  if (s.includes('book')) return SVG_ICONS.book;
+  if (s.includes('table') || s.includes('grid')) return SVG_ICONS.grid;
+  if (s.includes('bookmark')) return SVG_ICONS.bookmark;
+  return SVG_ICONS.file;
+}
+
 // 1. State tracking & tool metadata mapping
 let activeToolId = 'knitting';
 let activeViewId = 'studio';
@@ -9,8 +44,8 @@ const toolCatalog = {
     id: 'knitting',
     name: 'Knitting Chart Generator',
     tag: 'Design Tool',
-    iconClass: 'fas fa-table',
-    desc: 'Create, customize, and download grid-based patterns for knitting. Design complex colorwork or stitch charts with visual grids and custom palettes.',
+    iconKey: 'grid',
+    desc: 'Create, customize, and download grid-based patterns for knitting. Design complex colorwork or stitch charts with visual grids, custom yarn palettes, and written instructions.',
     url: 'https://softwear-lab.github.io/knitting-chart-generator/',
     localPath: '../knitting-chart-generator/index.html',
     displayUrl: 'softwear-lab.github.io/knitting-chart-generator/'
@@ -19,15 +54,15 @@ const toolCatalog = {
     id: 'punchcard',
     name: 'Punchcard Scanner',
     tag: 'Computer Vision',
-    iconClass: 'fas fa-qrcode',
-    desc: 'Scan and digitize physical knitting machine punchcards using your camera or image file. Automatically detects grid patterns and exports digital formats.',
+    iconKey: 'scan',
+    desc: 'Scan and digitize physical knitting machine punchcards, cross-stitch charts, and crochet filet grids directly in your browser with perspective correction and manual cell editing.',
     url: 'https://softwear-lab.github.io/punchcard-scanner/',
     localPath: '../punchcard-scanner/index.html',
     displayUrl: 'softwear-lab.github.io/punchcard-scanner/'
   }
 };
 
-// 1b. Blog files directory: all post properties and content live directly in blog/*.md files
+// 1b. Blog files directory
 const blogFiles = [
   'blog/digitizing-vintage-knitting-patterns.md',
   'blog/from-pixels-to-stitches.md'
@@ -37,7 +72,7 @@ let blogCatalog = [];
 let currentBlogSlug = '';
 let blogCatalogPromise = null;
 
-// 1c. Useful Resources directory: all category sections and links live in resources/*.md files
+// 1c. Useful Resources directory
 const resourceFiles = [
   'resources/machine-knitting-hardware.md',
   'resources/algorithmic-textiles.md',
@@ -48,19 +83,16 @@ const resourceFiles = [
 let resourcesCatalog = [];
 let resourcesCatalogPromise = null;
 
-// 1d. Embedded fallback content for offline resilience (file://) and GitHub Pages CDN transitions
+// 1d. Embedded fallback content for offline resilience (file://) and GitHub Pages transitions
 const fallbackMarkdownContent = {
   "blog/digitizing-vintage-knitting-patterns.md": "---\ntitle: \"Digitizing Vintage Knitting Patterns: How the Punchcard Scanner Works\"\ndate: \"September 2026\"\nreadingTime: \"7 min read\"\nbadge: \"Computer Vision & Retro Craft\"\nbadgeIcon: \"fas fa-qrcode\"\nauthor: \"Anna (Softwear Lab)\"\navatar: \"https://avatars.githubusercontent.com/u/5852683?v=4\"\ntags: [\"PunchcardScanner\", \"ComputerVision\", \"MachineKnitting\", \"ImageProcessing\", \"AYAB\", \"OpenSource\"]\nslug: \"digitizing-vintage-knitting-patterns\"\nexcerpt: \"How computer vision, homography warping, and localized adaptive thresholding can rescue vintage 24-stitch knitting punchcards directly in your browser.\"\nctaTool: \"punchcard\"\nctaText: \"Launch Punchcard Scanner\"\n---\n\nIn domestic machine knitting, a punchcard is essentially a mechanical ROM cartridge. A single 24-stitch card encodes repeating textile patterns through perforations that physically trip needle selector cams. But vintage punchcards age: paper tears, plastic degrades, and manually transcribing hundreds of tiny holes into digital software is notoriously tedious. To solve this, I built the **Punchcard Scanner** \u2014 an in-browser computer vision utility that extracts, aligns, and digitizes punchcards directly from your camera or photo scans.\n\n## The Mechanics of a Punchcard\n\nIn standard domestic machines (such as the vintage Brother KH-881 or Silver Reed SK-280), punchcards have **24 columns** corresponding to needle repeats, flanked by sprocket transport holes along both margins. As the knitter passes the carriage across the needle bed, a ratcheting drum advances the card by one row:\n\n> **The Binary Grammar of Stitch Cam Selection:**  \n> \u2022 **Punched Hole (1)**: Trips the selector cam \u2192 needle knits with contrasting pattern yarn (Fair Isle colorwork, tuck stitch, slip stitch, or lace transfer).  \n> \u2022 **Blank Space (0)**: Cam remains untripped \u2192 needle knits standard background yarn.\n\n## How the Scanner Works Under the Hood\n\nBuilding a client-side scanner that runs entirely inside the user's browser without sending images to an external server required solving three classic computer vision challenges:\n\n### 1. Perspective Correction & Homography Warp\nUsers rarely hold their phone camera perfectly parallel to a punchcard. Slight tilt causes trapezoidal distortion where top rows appear narrower than bottom rows. The scanner uses 4 interactive corner anchor points to calculate an affine homography matrix, projecting the skewed photo back into a perfectly rectilinear orthographic plane.\n\n### 2. Adaptive Thresholding\nVintage punchcard sheets vary wildly: translucent orange Mylar, aged yellow cardstock, or matte blue paper. Domestic lighting also introduces shadows and gradient glares. Rather than using a rigid global threshold, the scanner evaluates localized luminance differences to cleanly segment open circular voids from cardstock.\n\n### 3. Centroid Radial Sampling\nOnce the grid is rectified, the algorithm calculates the expected $(x, y)$ centroid coordinates for every one of the 24 columns across all rows, inspecting the radial density of dark pixels around each node center:\n\n```javascript\n// Sample localized pixel luminance to classify punched hole vs solid cardstock\nfunction samplePunchcardHole(imageData, centerX, centerY, sampleRadius = 4) {\n  let darkPixelCount = 0;\n  let totalSampled = 0;\n  \n  for (let dx = -sampleRadius; dx <= sampleRadius; dx++) {\n    for (let dy = -sampleRadius; dy <= sampleRadius; dy++) {\n      if (dx * dx + dy * dy <= sampleRadius * sampleRadius) {\n        const px = Math.floor(centerX + dx);\n        const py = Math.floor(centerY + dy);\n        const idx = (py * imageData.width + px) * 4;\n        \n        // Relative luminance: Y = 0.299R + 0.587G + 0.114B\n        const luminance = 0.299 * imageData.data[idx] + \n                          0.587 * imageData.data[idx + 1] + \n                          0.114 * imageData.data[idx + 2];\n        \n        // Dark hole detection threshold\n        if (luminance < 110) darkPixelCount++;\n        totalSampled++;\n      }\n    }\n  }\n  \n  // Return boolean 1 if hole threshold reached, else 0 (unpunched)\n  return (darkPixelCount / totalSampled) > 0.45 ? 1 : 0;\n}\n```\n\n## How to Use the Punchcard Scanner: Step-by-Step\n\nYou can try this workflow right now inside the workspace:\n\n1. **Prepare Your Card**: Place the physical punchcard flat on a solid, contrasting surface with even ambient light.\n2. **Open Viewfinder or Upload**: In **Tool Studio \u2192 Punchcard Scanner**, enable your webcam or drag-and-drop a photo/scan of your card.\n3. **Align the Grid Pins**: Move the 4 corner alignment markers so they match the top-left, top-right, bottom-left, and bottom-right registration marks of the punchcard grid.\n4. **Review & Edit Matrix**: The app immediately renders the digitized pattern. You can click on any individual cell in the preview to toggle it if paper creases or dust caused a false positive.\n5. **Export & Knit**:\n   - **SVG / PNG Knitting Chart**: Import into knitting pattern software or view as visual colorwork.\n   - **AYAB Machine File**: Send directly to an Arduino/microcontroller-hacked Brother knitting machine.\n   - **1:1 Printable Punching Template**: Print to paper and use as an exact stencil to punch out fresh replacement cards.\n",
   "blog/from-pixels-to-stitches.md": "---\ntitle: \"From Pixels to Stitches: Building Algorithmic Knitting Chart Generators\"\ndate: \"August 2026\"\nreadingTime: \"5 min read\"\nbadge: \"Algorithms & Textiles\"\nbadgeIcon: \"fas fa-terminal\"\nauthor: \"Anna (Softwear Lab)\"\navatar: \"https://avatars.githubusercontent.com/u/5852683?v=4\"\ntags: [\"KnittingCharts\", \"GenerativeCode\", \"TextileTech\", \"CanvasAPI\", \"OpenSource\"]\nslug: \"from-pixels-to-stitches\"\nexcerpt: \"Why knit stitches are not square: conquering gauge aspect ratio transformations when mapping digital pixel art to real-world textiles.\"\nctaTool: \"knitting\"\nctaText: \"Open Knitting Chart Generator\"\n---\n\nTo a computer scientist, a digital image is a rigid 2D matrix of square pixels. But to a textile maker, a knitted fabric is a fluid topological graph of interlocked yarn loops. Bridging these two abstractions requires confronting one fundamental mathematical challenge: **knit stitches are not square.**\n\n## The Aspect Ratio Dilemma\n\nWhen makers map standard pixel art directly onto knitting charts on a 1:1 square grid, their finished sweaters, cardigans, or tapestries end up vertically squashed or horizontally distorted. A standard hand or machine stockinette stitch typically has an aspect ratio between **4:3 (1.33:1)** and **10:7 (1.43:1)** width-to-height depending on yarn tension and needle gauge:\n\n> **The Knit Stitches Gauge Equation:**  \n> Stitch Aspect Ratio $R = \\frac{\\text{Stitch Width}}{\\text{Row Height}} = \\frac{\\text{Gauge Rows per 10cm}}{\\text{Gauge Stitches per 10cm}}$  \n> Because standard knit fabric typically contains more vertical rows than horizontal stitches per unit measure, each stitch is notably wider than it is tall!\n\n## Canvas Affine Transformation\n\nIn the **Knitting Chart Generator**, our rendering pass computes a dynamic affine transformation on an HTML5 Canvas to map pixel coordinates into calibrated stitch gauge dimensions:\n\n```javascript\n// Calculate physical pixel cell dimensions from knit gauge\nfunction getStitchCellDimensions(gaugeStitches, gaugeRows, baseCellWidth = 24) {\n  const gaugeRatio = gaugeStitches / gaugeRows; // e.g. 20 st / 28 rows = ~0.714\n  const cellHeight = Math.round(baseCellWidth * gaugeRatio);\n  \n  return {\n    width: baseCellWidth,\n    height: cellHeight, // Height is compressed compared to a 1:1 square!\n    aspectRatio: (baseCellWidth / cellHeight).toFixed(2)\n  };\n}\n\n// Render dynamic chart cell node on HTML5 Canvas\nfunction drawStitchNode(ctx, col, row, cellW, cellH, color) {\n  const x = col * cellW;\n  const y = row * cellH;\n  \n  ctx.fillStyle = color;\n  ctx.fillRect(x, y, cellW, cellH);\n  \n  ctx.strokeStyle = \"rgba(48, 54, 61, 0.4)\";\n  ctx.strokeRect(x, y, cellW, cellH);\n}\n```\n\n## Designing for Hand vs. Machine Knitting\n\nHand knitters can easily adjust needle size or tension swatches, but machine knitters are constrained by the physical bed pitch (e.g. 4.5mm standard gauge, 9mm chunky gauge). Accounting for aspect ratio at the design stage guarantees that circles remain round and motifs don't stretch unintentionally.\n",
-  "resources/machine-knitting-hardware.md": "---\ntitle: \"Machine Knitting & Hardware\"\ndescription: \"Open-source controllers, punchcard standards, and machine hacks.\"\nicon: \"fas fa-microchip\"\nitems:\n  - name: \"AYAB Project (All Yarns Are Beautiful)\"\n    url: \"https://ayab-knitting.com/\"\n    desc: \"Open hardware and GUI replacing vintage Brother knitting machine computers with modern microcontrollers.\"\n    tag: \"Open Hardware / Python\"\n    event: \"ayab\"\n  - name: \"Machine Knitting Etc.\"\n    url: \"http://machineknittingetc.com/\"\n    desc: \"Free service and user manual repository for vintage Brother, Silver Reed, and Studio knitting machines.\"\n    tag: \"Archive / Manuals\"\n    event: \"machine-knitting-etc\"\n  - name: \"Needles of Steel\"\n    url: \"https://www.needlesofsteel.org.uk/\"\n    desc: \"Comprehensive database of patterns, punchcard stitch grids, and mechanical maintenance techniques.\"\n    tag: \"Patterns / Reference\"\n    event: \"needles-of-steel\"\n---\n\n### [AYAB Project (All Yarns Are Beautiful)](https://ayab-knitting.com/)\nOpen hardware and GUI replacing vintage Brother knitting machine computers with modern microcontrollers.\n`Open Hardware / Python`\n\n### [Machine Knitting Etc.](http://machineknittingetc.com/)\nFree service and user manual repository for vintage Brother, Silver Reed, and Studio knitting machines.\n`Archive / Manuals`\n\n### [Needles of Steel](https://www.needlesofsteel.org.uk/)\nComprehensive database of patterns, punchcard stitch grids, and mechanical maintenance techniques.\n`Patterns / Reference`\n",
-  "resources/algorithmic-textiles.md": "---\ntitle: \"Algorithmic Textiles & Generative Craft\"\ndescription: \"Translating programmatic geometry into stitches and fabric topologies.\"\nicon: \"fas fa-bezier-curve\"\nitems:\n  - name: \"Stitch-Maps by JC Briar\"\n    url: \"https://stitch-maps.com/\"\n    desc: \"Graphic visualizer showing how stitches distort, bend, and align in real-world knitted textiles.\"\n    tag: \"Visualization / Tool\"\n    event: \"stitch-maps\"\n  - name: \"Carnegie Mellon Textiles Lab\"\n    url: \"https://textiles-lab.github.io/\"\n    desc: \"Pioneering academic research on automated 3D knitting compilers, Knit-Script, and computational stitch simulation.\"\n    tag: \"Academic Research\"\n    event: \"cmu-textiles\"\n  - name: \"OpenKnit / Kniterate\"\n    url: \"https://www.kniterate.com/\"\n    desc: \"Open-source digital fabrication initiative bringing 3D printing workflows to industrial knitwear.\"\n    tag: \"Digital Fabrication\"\n    event: \"kniterate\"\n---\n\n### [Stitch-Maps by JC Briar](https://stitch-maps.com/)\nGraphic visualizer showing how stitches distort, bend, and align in real-world knitted textiles.\n`Visualization / Tool`\n\n### [Carnegie Mellon Textiles Lab](https://textiles-lab.github.io/)\nPioneering academic research on automated 3D knitting compilers, Knit-Script, and computational stitch simulation.\n`Academic Research`\n\n### [OpenKnit / Kniterate](https://www.kniterate.com/)\nOpen-source digital fabrication initiative bringing 3D printing workflows to industrial knitwear.\n`Digital Fabrication`\n",
-  "resources/pixel-art-palettes.md": "---\ntitle: \"Pixel Art & Palette Utilities\"\ndescription: \"Color reduction, dithering, and grid editors tailored for fiber design.\"\nicon: \"fas fa-palette\"\nitems:\n  - name: \"Lospec Palette Database\"\n    url: \"https://lospec.com/palette-list\"\n    desc: \"Curated indexed color palettes, ideal for 2-color to 4-color jacquard yarn color selection.\"\n    tag: \"Color Palettes\"\n    event: \"lospec\"\n  - name: \"Dither it!\"\n    url: \"https://ditherit.com/\"\n    desc: \"Browser-based image dithering and color reduction engine applying Floyd-Steinberg and Bayer matrices.\"\n    tag: \"Image Processing\"\n    event: \"ditherit\"\n  - name: \"Piskel Sprite Editor\"\n    url: \"https://www.piskelapp.com/\"\n    desc: \"Free online pixel art and sprite animation tool useful for prototyping repeat motifs.\"\n    tag: \"Pixel Editor\"\n    event: \"piskel\"\n---\n\n### [Lospec Palette Database](https://lospec.com/palette-list)\nCurated indexed color palettes, ideal for 2-color to 4-color jacquard yarn color selection.\n`Color Palettes`\n\n### [Dither it!](https://ditherit.com/)\nBrowser-based image dithering and color reduction engine applying Floyd-Steinberg and Bayer matrices.\n`Image Processing`\n\n### [Piskel Sprite Editor](https://www.piskelapp.com/)\nFree online pixel art and sprite animation tool useful for prototyping repeat motifs.\n`Pixel Editor`\n",
-  "resources/readings-theory.md": "---\ntitle: \"Readings & Textile Computing Theory\"\ndescription: \"Foundational texts connecting Jacquard weaving, Ada Lovelace, and modern computing.\"\nicon: \"fas fa-book-open\"\nitems:\n  - name: \"Zeroes + Ones: Digital Women + the New Technoculture\"\n    url: \"https://www.are.na/block/7635218\"\n    desc: \"Sadie Plant's landmark book connecting the Jacquard loom, punchcards, and computing history.\"\n    tag: \"Theory / Essay\"\n    event: \"zeroes-and-ones\"\n  - name: \"A Stitch Meshing Approach to Knitted Cloth\"\n    url: \"https://kuiwuchn.github.io/stitchmeshing/StitchMeshing.pdf\"\n    desc: \"Computer graphics paper by Yuksel, Crane, et al. modeling 3D yarn loops through splines and topology.\"\n    tag: \"ACM SIGGRAPH Paper\"\n    event: \"stitch-meshing-paper\"\n---\n\n### [Zeroes + Ones: Digital Women + the New Technoculture](https://www.are.na/block/7635218)\nSadie Plant's landmark book connecting the Jacquard loom, punchcards, and computing history.\n`Theory / Essay`\n\n### [A Stitch Meshing Approach to Knitted Cloth](https://kuiwuchn.github.io/stitchmeshing/StitchMeshing.pdf)\nComputer graphics paper by Yuksel, Crane, et al. modeling 3D yarn loops through splines and topology.\n`ACM SIGGRAPH Paper`\n"
+  "resources/machine-knitting-hardware.md": "---\ntitle: \"Machine Knitting & Hardware\"\ndescription: \"Open-source controllers, punchcard standards, and machine hacks.\"\nicon: \"fas fa-microchip\"\nitems:\n  - name: \"AYAB Project (All Yarns Are Beautiful)\"\n    url: \"https://ayab-knitting.com/\"\n    desc: \"Open hardware and GUI replacing vintage Brother knitting machine computers with modern microcontrollers.\"\n    tag: \"Open Hardware / Python\"\n    event: \"ayab\"\n  - name: \"Machine Knitting Etc.\"\n    url: \"http://machineknittingetc.com/\"\n    desc: \"Free service and user manual repository for vintage Brother, Silver Reed, and Studio knitting machines.\"\n    tag: \"Archive / Manuals\"\n    event: \"machine-knitting-etc\"\n  - name: \"Needles of Steel\"\n    url: \"https://www.needlesofsteel.org.uk/\"\n    desc: \"Comprehensive database of patterns, punchcard stitch grids, and mechanical maintenance techniques.\"\n    tag: \"Patterns / Reference\"\n    event: \"needles-of-steel\"\n---\n",
+  "resources/algorithmic-textiles.md": "---\ntitle: \"Algorithmic Textiles & Generative Craft\"\ndescription: \"Translating programmatic geometry into stitches and fabric topologies.\"\nicon: \"fas fa-bezier-curve\"\nitems:\n  - name: \"Stitch-Maps by JC Briar\"\n    url: \"https://stitch-maps.com/\"\n    desc: \"Graphic visualizer showing how stitches distort, bend, and align in real-world knitted textiles.\"\n    tag: \"Visualization / Tool\"\n    event: \"stitch-maps\"\n  - name: \"Carnegie Mellon Textiles Lab\"\n    url: \"https://textiles-lab.github.io/\"\n    desc: \"Pioneering academic research on automated 3D knitting compilers, Knit-Script, and computational stitch simulation.\"\n    tag: \"Academic Research\"\n    event: \"cmu-textiles\"\n  - name: \"OpenKnit / Kniterate\"\n    url: \"https://www.kniterate.com/\"\n    desc: \"Open-source digital fabrication initiative bringing 3D printing workflows to industrial knitwear.\"\n    tag: \"Digital Fabrication\"\n    event: \"kniterate\"\n---\n",
+  "resources/pixel-art-palettes.md": "---\ntitle: \"Pixel Art & Palette Utilities\"\ndescription: \"Color reduction, dithering, and grid editors tailored for fiber design.\"\nicon: \"fas fa-palette\"\nitems:\n  - name: \"Lospec Palette Database\"\n    url: \"https://lospec.com/palette-list\"\n    desc: \"Curated indexed color palettes, ideal for 2-color to 4-color jacquard yarn color selection.\"\n    tag: \"Color Palettes\"\n    event: \"lospec\"\n  - name: \"Dither it!\"\n    url: \"https://ditherit.com/\"\n    desc: \"Browser-based image dithering and color reduction engine applying Floyd-Steinberg and Bayer matrices.\"\n    tag: \"Image Processing\"\n    event: \"ditherit\"\n  - name: \"Piskel Sprite Editor\"\n    url: \"https://www.piskelapp.com/\"\n    desc: \"Free online pixel art and sprite animation tool useful for prototyping repeat motifs.\"\n    tag: \"Pixel Editor\"\n    event: \"piskel\"\n---\n",
+  "resources/readings-theory.md": "---\ntitle: \"Readings & Textile Computing Theory\"\ndescription: \"Foundational texts connecting Jacquard weaving, Ada Lovelace, and modern computing.\"\nicon: \"fas fa-book-open\"\nitems:\n  - name: \"Zeroes + Ones: Digital Women + the New Technoculture\"\n    url: \"https://www.are.na/block/7635218\"\n    desc: \"Sadie Plant's landmark book connecting the Jacquard loom, punchcards, and computing history.\"\n    tag: \"Theory / Essay\"\n    event: \"zeroes-and-ones\"\n  - name: \"A Stitch Meshing Approach to Knitted Cloth\"\n    url: \"https://kuiwuchn.github.io/stitchmeshing/StitchMeshing.pdf\"\n    desc: \"Computer graphics paper by Yuksel, Crane, et al. modeling 3D yarn loops through splines and topology.\"\n    tag: \"ACM SIGGRAPH Paper\"\n    event: \"stitch-meshing-paper\"\n---\n"
 };
 
-/**
- * Resolves full asset URL relative to the document base
- */
 function resolveAssetUrl(filePath) {
   try {
     const base = document.baseURI || window.location.href;
@@ -70,66 +102,48 @@ function resolveAssetUrl(filePath) {
   }
 }
 
-/**
- * Fetches markdown file with transparent fallback to embedded content
- */
 async function fetchMarkdownText(filePath) {
   try {
     const targetUrl = resolveAssetUrl(filePath);
     const response = await fetch(targetUrl);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return await response.text();
   } catch (err) {
     if (fallbackMarkdownContent && fallbackMarkdownContent[filePath]) {
-      console.info(`[Softwear Lab] Using fallback markdown for ${filePath} (${err.message})`);
       return fallbackMarkdownContent[filePath];
     }
     throw err;
   }
 }
 
-
 /**
- * Resolves optimal tool URL based on current origin & local development environment
+ * Resolves tool URL for either embedded iframe (?embed=1) or standalone launch
  */
-function resolveToolUrl(toolId) {
+function resolveToolUrl(toolId, embedded = true) {
   const info = toolCatalog[toolId];
   if (!info) return '';
 
-  const isLocal = window.location.protocol === 'file:' || 
-                  window.location.hostname === 'localhost' || 
+  const isLocal = window.location.protocol === 'file:' ||
+                  window.location.hostname === 'localhost' ||
                   window.location.hostname === '127.0.0.1';
 
-  if (isLocal) {
-    // In local development, check relative sibling path first
-    return info.localPath || info.url;
-  }
-
-  return info.url;
+  const base = isLocal ? (info.localPath || info.url) : info.url;
+  if (!embedded) return base;
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}embed=1`;
 }
 
-/**
- * Safely tracks custom events with Umami Analytics
- */
 function trackEvent(eventName, eventData = {}) {
   if (window.umami && typeof window.umami.track === 'function') {
     try {
       window.umami.track(eventName, eventData);
-    } catch (err) {
-      // Silently ignore in dev/offline environments
-    }
+    } catch (err) {}
   }
 }
 
 // ==========================================================================
-// 2. Core Interactive Functions (Defined BEFORE usage)
+// 2. View Switching & Mobile Drawer
 // ==========================================================================
-
-/**
- * Switch main view between 'studio', 'blog', and 'resources'
- */
 function switchMainView(viewId, isUserAction = false) {
   const validViews = ['studio', 'blog', 'resources'];
   if (!validViews.includes(viewId)) return;
@@ -140,28 +154,15 @@ function switchMainView(viewId, isUserAction = false) {
     trackEvent('switch-view', { view: viewId });
   }
 
-  // 1. Toggle active content view section
-  const allViews = document.querySelectorAll('.content-view');
-  allViews.forEach(view => {
-    if (view.id === `view-${viewId}`) {
-      view.classList.add('active');
-    } else {
-      view.classList.remove('active');
-    }
+  document.querySelectorAll('.content-view').forEach(view => {
+    view.classList.toggle('active', view.id === `view-${viewId}`);
   });
 
-  // 2. Toggle active state on sidebar navigation buttons
-  const allNavItems = document.querySelectorAll('.sidebar-nav-item');
-  allNavItems.forEach(item => {
-    if (item.dataset.view === viewId) {
-      item.classList.add('active');
-    } else {
-      item.classList.remove('active');
-    }
+  document.querySelectorAll('.nav-tab, .drawer-nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.view === viewId);
   });
 
-  // 3. Update URL hash without jumping
-  if (window.location.hash !== `#${viewId}`) {
+  if (window.location.hash !== `#${viewId}` && !(viewId === 'blog' && window.location.hash.startsWith('#blog/'))) {
     try {
       history.replaceState(null, '', `#${viewId}`);
     } catch (e) {
@@ -169,10 +170,8 @@ function switchMainView(viewId, isUserAction = false) {
     }
   }
 
-  // 4. Close mobile sidebar drawer if open
   closeSidebar();
 
-  // 5. If switching to studio, ensure active tool iframe is rendered
   if (viewId === 'studio') {
     switchToolTab(activeToolId || 'knitting', false);
   } else if (viewId === 'blog') {
@@ -182,9 +181,6 @@ function switchMainView(viewId, isUserAction = false) {
   }
 }
 
-/**
- * Mobile sidebar drawer controllers
- */
 function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');
   if (!sidebar) return;
@@ -198,21 +194,25 @@ function toggleSidebar() {
 function openSidebar() {
   const sidebar = document.getElementById('sidebar');
   const backdrop = document.getElementById('sidebar-backdrop');
+  const btn = document.getElementById('mobile-menu-btn');
   if (sidebar) sidebar.classList.add('open');
   if (backdrop) backdrop.classList.add('active');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
   trackEvent('open-sidebar');
 }
 
 function closeSidebar() {
   const sidebar = document.getElementById('sidebar');
   const backdrop = document.getElementById('sidebar-backdrop');
+  const btn = document.getElementById('mobile-menu-btn');
   if (sidebar) sidebar.classList.remove('open');
   if (backdrop) backdrop.classList.remove('active');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
 }
 
-/**
- * Parse YAML-style frontmatter from markdown files
- */
+// ==========================================================================
+// 3. Markdown & Frontmatter Parsing (with Math rendering)
+// ==========================================================================
 function parseFrontmatter(mdText) {
   const normalized = mdText.replace(/\r\n/g, '\n');
   if (!normalized.startsWith('---')) {
@@ -225,7 +225,6 @@ function parseFrontmatter(mdText) {
   const yamlBlock = normalized.substring(3, endIndex).trim();
   const content = normalized.substring(endIndex + 4).trim();
 
-  // If js-yaml CDN library is available, use standard YAML parsing
   if (window.jsyaml && typeof window.jsyaml.load === 'function') {
     try {
       const meta = window.jsyaml.load(yamlBlock) || {};
@@ -235,11 +234,9 @@ function parseFrontmatter(mdText) {
     }
   }
 
-  // Built-in fallback parser supporting nested lists of objects and primitives
   const meta = {};
   const lines = yamlBlock.split('\n');
   let currentKey = null;
-  let currentList = null;
   let currentObj = null;
 
   for (let i = 0; i < lines.length; i++) {
@@ -247,51 +244,37 @@ function parseFrontmatter(mdText) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('#')) continue;
 
-    // List item (e.g. "  - name: ...")
     if (trimmed.startsWith('- ') && currentKey) {
-      if (!Array.isArray(meta[currentKey])) {
-        meta[currentKey] = [];
-      }
-      currentList = meta[currentKey];
+      if (!Array.isArray(meta[currentKey])) meta[currentKey] = [];
       const itemContent = trimmed.substring(2).trim();
       const colonIdx = itemContent.indexOf(':');
       if (colonIdx !== -1) {
         currentObj = {};
-        const k = itemContent.substring(0, colonIdx).trim();
-        const v = itemContent.substring(colonIdx + 1).trim().replace(/^['"]|['"]$/g, '');
-        currentObj[k] = v;
-        currentList.push(currentObj);
+        currentObj[itemContent.substring(0, colonIdx).trim()] = itemContent.substring(colonIdx + 1).trim().replace(/^['"]|['"]$/g, '');
+        meta[currentKey].push(currentObj);
       } else {
         currentObj = null;
-        currentList.push(itemContent.replace(/^['"]|['"]$/g, ''));
+        meta[currentKey].push(itemContent.replace(/^['"]|['"]$/g, ''));
       }
       continue;
     }
 
-    // Property of list object (e.g. "    url: ...")
-    if (line.startsWith(' ') || line.startsWith('\t')) {
-      if (currentObj && trimmed.includes(':')) {
-        const colonIdx = trimmed.indexOf(':');
-        const k = trimmed.substring(0, colonIdx).trim();
-        const v = trimmed.substring(colonIdx + 1).trim().replace(/^['"]|['"]$/g, '');
-        currentObj[k] = v;
-        continue;
-      }
+    if ((line.startsWith(' ') || line.startsWith('\t')) && currentObj && trimmed.includes(':')) {
+      const colonIdx = trimmed.indexOf(':');
+      currentObj[trimmed.substring(0, colonIdx).trim()] = trimmed.substring(colonIdx + 1).trim().replace(/^['"]|['"]$/g, '');
+      continue;
     }
 
-    // Top-level key: value
     const colonIdx = trimmed.indexOf(':');
     if (colonIdx !== -1) {
       const key = trimmed.substring(0, colonIdx).trim();
       let val = trimmed.substring(colonIdx + 1).trim();
       currentKey = key;
       currentObj = null;
-
       if (!val) {
         meta[key] = [];
         continue;
       }
-
       if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
         val = val.substring(1, val.length - 1);
       } else if (val.startsWith('[') && val.endsWith(']')) {
@@ -308,35 +291,42 @@ function parseFrontmatter(mdText) {
   return { meta, content };
 }
 
-/**
- * Parses markdown to HTML using Marked if available, with built-in regex fallback
- */
 function parseMarkdown(content) {
   if (window.marked && typeof window.marked.parse === 'function') {
     return window.marked.parse(content);
   }
-
-  // Fallback regex markdown converter for offline/resilience
-  let html = content
+  const html = content
     .replace(/^### (.*$)/gim, '<h3>$1</h3>')
     .replace(/^## (.*$)/gim, '<h2>$1</h2>')
     .replace(/^# (.*$)/gim, '<h1>$1</h1>')
-    .replace(/^\> (.*$)/gim, '<div class="article-callout info"><div class="callout-icon"><i class="fas fa-info-circle"></i></div><div class="callout-body">$1</div></div>')
+    .replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>')
     .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
     .replace(/\*(.*?)\*/gim, '<em>$1</em>')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
-    .replace(/```javascript([\s\S]*?)```/gim, '<div class="code-block-wrapper"><div class="code-block-header"><span class="code-lang"><i class="fas fa-code"></i> javascript</span></div><pre><code>$1</code></pre></div>')
-    .replace(/```([\s\S]*?)```/gim, '<div class="code-block-wrapper"><pre><code>$1</code></pre></div>')
+    .replace(/```[\w]*([\s\S]*?)```/gim, '<pre><code>$1</code></pre>')
     .replace(/`([^`]+)`/gim, '<code>$1</code>')
     .replace(/\n\n+/g, '</p><p>');
-
   return `<p>${html}</p>`;
 }
 
-/**
- * Asynchronously loads all markdown files in blogFiles, extracting all properties
- * and content directly from the .md frontmatter into the in-memory catalog.
- */
+function renderMathInContainer(el) {
+  if (!el) return;
+  if (typeof window.renderMathInElement === 'function') {
+    try {
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    } catch (e) {}
+  }
+}
+
+// ==========================================================================
+// 4. Blog Catalog & Rendering
+// ==========================================================================
 async function ensureBlogCatalog() {
   if (blogCatalog.length > 0) return blogCatalog;
   if (blogCatalogPromise) return blogCatalogPromise;
@@ -360,7 +350,7 @@ async function ensureBlogCatalog() {
           date: meta.date || '',
           readingTime: meta.readingTime || '',
           badge: meta.badge || 'Article',
-          badgeIcon: meta.badgeIcon || 'fas fa-file-alt',
+          badgeIcon: meta.badgeIcon || '',
           author: meta.author || 'Anna (Softwear Lab)',
           avatar: meta.avatar || 'https://avatars.githubusercontent.com/u/5852683?v=4',
           tags: Array.isArray(meta.tags) ? meta.tags : [],
@@ -374,10 +364,8 @@ async function ensureBlogCatalog() {
       }
     }));
 
-    // Maintain consistent ordering defined in blogFiles
     posts.sort((a, b) => blogFiles.indexOf(a.file) - blogFiles.indexOf(b.file));
     blogCatalog = posts;
-
     if (!currentBlogSlug && blogCatalog.length > 0) {
       currentBlogSlug = blogCatalog[0].slug;
     }
@@ -387,84 +375,66 @@ async function ensureBlogCatalog() {
   return blogCatalogPromise;
 }
 
-/**
- * Renders blog post pills in the blog navigation bar
- */
 function renderBlogPills() {
   const container = document.getElementById('blog-posts-pills');
   if (!container) return;
 
   if (blogCatalog.length === 0) {
-    container.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Loading posts...</span>';
+    container.innerHTML = '<span style="font-size:0.78rem;color:var(--sl-text-muted);">Loading articles...</span>';
     return;
   }
 
   container.innerHTML = blogCatalog.map(post => {
     const isActive = post.slug === currentBlogSlug;
     return `
-      <button type="button" 
-              class="blog-pill ${isActive ? 'active' : ''}" 
-              data-slug="${post.slug}" 
+      <button type="button"
+              class="blog-pill ${isActive ? 'active' : ''}"
+              data-slug="${post.slug}"
               onclick="loadBlogEntry('${post.slug}', true)">
-        <i class="${post.badgeIcon || 'fas fa-file-alt'}"></i>
+        ${mapFrontmatterIcon(post.badgeIcon)}
         <span>${post.title}</span>
       </button>
     `;
   }).join('');
 }
 
-/**
- * Renders parsed blog post into DOM article viewport
- */
 function renderBlogPost(post) {
   const viewport = document.getElementById('blog-article-viewport');
   if (!viewport || !post) return;
 
-  const title = post.title || 'Untitled Article';
-  const date = post.date || '';
-  const readingTime = post.readingTime || '';
-  const badge = post.badge || 'Article';
-  const badgeIcon = post.badgeIcon || 'fas fa-file-alt';
-  const author = post.author || 'Anna (Softwear Lab)';
-  const avatar = post.avatar || 'https://avatars.githubusercontent.com/u/5852683?v=4';
-  const tags = Array.isArray(post.tags) ? post.tags : [];
-  const ctaTool = post.ctaTool || 'punchcard';
-  const ctaText = post.ctaText || 'Launch Tool';
-
   const bodyHtml = parseMarkdown(post.content);
-  const tagsHtml = tags.map(t => `<span class="tag-pill">#${t.replace(/^#/, '')}</span>`).join('');
+  const tagsHtml = (Array.isArray(post.tags) ? post.tags : [])
+    .map(t => `<span class="tag-pill">#${t.replace(/^#/, '')}</span>`).join('');
+  const badgeIconSvg = mapFrontmatterIcon(post.badgeIcon);
 
   viewport.innerHTML = `
     <article class="blog-article">
-      <!-- Article Header -->
       <header class="article-header">
         <div class="article-meta-tags">
-          <span class="article-badge"><i class="${badgeIcon}"></i> ${badge}</span>
-          <span class="article-reading-time"><i class="fas fa-clock"></i> ${readingTime}</span>
+          <span class="article-badge">${badgeIconSvg} ${post.badge || 'Article'}</span>
+          ${post.readingTime ? `<span class="article-reading-time">${SVG_ICONS.clock} ${post.readingTime}</span>` : ''}
         </div>
-        <h1 class="article-title">${title}</h1>
+        <h1 class="article-title">${post.title || 'Untitled Article'}</h1>
         <div class="article-author-row">
-          <img src="${avatar}" alt="${author} avatar" class="author-avatar">
+          <img src="${post.avatar}" alt="${post.author} avatar" class="author-avatar">
           <div class="author-info">
-            <span class="author-name">${author}</span>
-            <span class="author-date">${date} &bull; Loaded from <code>${post.file}</code></span>
+            <span class="author-name">${post.author}</span>
+            <span class="author-date">${post.date}</span>
           </div>
         </div>
       </header>
 
-      <!-- Article Body -->
       <div class="article-content">
         ${bodyHtml}
 
-        <!-- Interactive Callout / CTA -->
         <div class="article-cta-box">
           <div class="cta-content">
-            <span class="cta-badge"><i class="fas fa-laptop-code"></i> Interactive Studio</span>
-            <h3>Experience this tool live</h3>
-            <p>Test the interactive version directly in the studio stage.</p>
+            <span class="cta-badge">${SVG_ICONS.studio} Interactive Studio</span>
+            <h3>Try this tool in the studio</h3>
+            <p>Launch the interactive workspace directly without leaving this page.</p>
           </div>
-          <button type="button" class="btn btn-primary" onclick="switchMainView('studio'); switchToolTab('${ctaTool}', true);">
-            <i class="${badgeIcon}"></i> ${ctaText}
+          <button type="button" class="btn btn-primary" onclick="switchMainView('studio'); switchToolTab('${post.ctaTool}', true);">
+            ${badgeIconSvg} ${post.ctaText}
           </button>
         </div>
 
@@ -474,32 +444,25 @@ function renderBlogPost(post) {
       </div>
     </article>
   `;
+
+  renderMathInContainer(viewport);
 }
 
-/**
- * Fetch and display markdown entry from blog/*.md
- */
 async function loadBlogEntry(slug, isUserAction = false) {
   const viewport = document.getElementById('blog-article-viewport');
   if (viewport && blogCatalog.length === 0) {
-    viewport.innerHTML = `
-      <div class="blog-loading">
-        <i class="fas fa-spinner fa-spin"></i> Reading markdown entries from <code>blog/*.md</code>...
-      </div>
-    `;
+    viewport.innerHTML = '<div class="view-loading"><span class="spinner-inline"></span> Loading articles...</div>';
   }
 
   const posts = await ensureBlogCatalog();
-
   if (!posts || posts.length === 0) {
     if (viewport) {
       viewport.innerHTML = `
         <div class="article-callout">
-          <div class="callout-icon"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="callout-icon">${SVG_ICONS.alert}</div>
           <div class="callout-body">
-            <strong>Unable to load markdown files from <code>blog/*.md</code></strong><br>
-            If you are opening this file locally via <code>file://</code>, modern browsers restrict local file fetch requests.
-            Please run a local server (e.g. <code>python3 -m http.server</code>) or view on GitHub Pages.
+            <strong>Unable to load articles right now.</strong><br>
+            If viewing locally via <code>file://</code>, start a local HTTP server (e.g. <code>python3 -m http.server</code>).
           </div>
         </div>
       `;
@@ -522,10 +485,9 @@ async function loadBlogEntry(slug, isUserAction = false) {
   renderBlogPost(post);
 }
 
-/**
- * Extracts resource items either from parsed frontmatter items array
- * or falls back to parsing markdown link headings and tags
- */
+// ==========================================================================
+// 5. Resources Catalog & Rendering
+// ==========================================================================
 function extractResourceItems(meta, content) {
   if (Array.isArray(meta.items) && meta.items.length > 0) {
     return meta.items;
@@ -544,10 +506,6 @@ function extractResourceItems(meta, content) {
   return items;
 }
 
-/**
- * Asynchronously loads all markdown files in resourceFiles, extracting category
- * metadata and link items directly from resources/*.md files.
- */
 async function ensureResourcesCatalog() {
   if (resourcesCatalog.length > 0) return resourcesCatalog;
   if (resourcesCatalogPromise) return resourcesCatalogPromise;
@@ -559,23 +517,19 @@ async function ensureResourcesCatalog() {
         const mdText = await fetchMarkdownText(filePath);
         const { meta, content } = parseFrontmatter(mdText);
         const fileSlug = filePath.replace(/^.*[\\\/]/, '').replace(/\.md$/, '');
-        const items = extractResourceItems(meta, content);
-
         categories.push({
           file: filePath,
           slug: fileSlug,
           title: meta.title || fileSlug,
           description: meta.description || '',
-          icon: meta.icon || 'fas fa-bookmark',
-          items: items,
-          content: content
+          icon: meta.icon || '',
+          items: extractResourceItems(meta, content)
         });
       } catch (err) {
         console.warn(`Could not load resource section from ${filePath}:`, err);
       }
     }));
 
-    // Maintain file array order
     categories.sort((a, b) => resourceFiles.indexOf(a.file) - resourceFiles.indexOf(b.file));
     resourcesCatalog = categories;
     return resourcesCatalog;
@@ -584,9 +538,6 @@ async function ensureResourcesCatalog() {
   return resourcesCatalogPromise;
 }
 
-/**
- * Renders all resource categories into #resources-grid
- */
 function renderResources(categories) {
   const container = document.getElementById('resources-grid');
   if (!container) return;
@@ -594,11 +545,9 @@ function renderResources(categories) {
   if (!categories || categories.length === 0) {
     container.innerHTML = `
       <div class="article-callout" style="grid-column: 1 / -1;">
-        <div class="callout-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="callout-icon">${SVG_ICONS.alert}</div>
         <div class="callout-body">
-          <strong>Unable to load resources from <code>resources/*.md</code></strong><br>
-          If you are opening this file locally via <code>file://</code>, modern browsers restrict local file fetch requests.
-          Please run a local server (e.g. <code>python3 -m http.server</code>) or view on GitHub Pages.
+          <strong>Unable to load resources right now.</strong>
         </div>
       </div>
     `;
@@ -612,7 +561,7 @@ function renderResources(categories) {
         <li class="resource-item">
           <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="resource-link" data-umami-event="outbound-resource" data-umami-event-resource="${eventName}">
             <div class="resource-info">
-              <span class="resource-name">${item.name} <i class="fas fa-external-link-alt"></i></span>
+              <span class="resource-name">${item.name} ${SVG_ICONS.external}</span>
               <p class="resource-desc">${item.desc}</p>
               <span class="resource-tag">${item.tag}</span>
             </div>
@@ -624,7 +573,7 @@ function renderResources(categories) {
     return `
       <div class="resource-category-card">
         <div class="category-header">
-          <span class="category-icon"><i class="${cat.icon}"></i></span>
+          <span class="category-icon">${mapFrontmatterIcon(cat.icon)}</span>
           <div>
             <h2 class="category-title">${cat.title}</h2>
             <p class="category-desc">${cat.description}</p>
@@ -638,51 +587,29 @@ function renderResources(categories) {
   }).join('');
 }
 
-/**
- * Loads and displays resource categories
- */
 async function loadResources() {
   const container = document.getElementById('resources-grid');
   if (container && resourcesCatalog.length === 0) {
-    container.innerHTML = `
-      <div class="blog-loading" style="grid-column: 1 / -1;">
-        <i class="fas fa-spinner fa-spin"></i> Reading resource entries from <code>resources/*.md</code>...
-      </div>
-    `;
+    container.innerHTML = '<div class="view-loading"><span class="spinner-inline"></span> Loading curated resources...</div>';
   }
   const categories = await ensureResourcesCatalog();
   renderResources(categories);
 }
 
-/**
- * Handle browser back/forward or hash changes
- */
-function handleHashChange() {
-  const fullHash = window.location.hash.replace('#', '').toLowerCase();
-  if (fullHash.startsWith('blog/')) {
-    const slug = fullHash.replace('blog/', '');
-    switchMainView('blog', false);
-    loadBlogEntry(slug, false);
-  } else if (fullHash === 'studio' || fullHash === 'blog' || fullHash === 'resources') {
-    switchMainView(fullHash, false);
-  }
-}
-
-/**
- * Switch workspace stage focus between tool tabs (with local CORS / path fallback)
- */
+// ==========================================================================
+// 6. Tool Studio Controls
+// ==========================================================================
 function switchToolTab(toolId, isUserAction = false) {
   const info = toolCatalog[toolId];
   if (!info) return;
 
   activeToolId = toolId;
-  const targetUrl = resolveToolUrl(toolId);
+  const targetUrl = resolveToolUrl(toolId, true);
 
   if (isUserAction) {
     trackEvent('switch-tool-tab', { tool: toolId, name: info.name });
   }
 
-  // 1. Ensure iframe src is set for current environment
   const iframe = document.getElementById(`iframe-${toolId}`);
   if (iframe) {
     const currentSrc = iframe.getAttribute('src') || '';
@@ -691,114 +618,75 @@ function switchToolTab(toolId, isUserAction = false) {
     }
   }
 
-  // 2. Toggle active iframe
-  const allIframes = document.querySelectorAll('.tool-iframe');
-  allIframes.forEach(f => {
-    if (f.id === `iframe-${toolId}`) {
-      f.classList.add('active');
-    } else {
-      f.classList.remove('active');
-    }
+  document.querySelectorAll('.tool-iframe').forEach(f => {
+    f.classList.toggle('active', f.id === `iframe-${toolId}`);
   });
 
-  // 3. Toggle active tab highlight
-  const allTabs = document.querySelectorAll('.tool-tab');
-  allTabs.forEach(tab => {
-    if (tab.id === `tab-${toolId}`) {
-      tab.classList.add('active');
-    } else {
-      tab.classList.remove('active');
-    }
+  document.querySelectorAll('.tool-tab').forEach(tab => {
+    const isMatch = tab.id === `tab-${toolId}`;
+    tab.classList.toggle('active', isMatch);
+    tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
   });
 
-  // 4. Update address bar text
-  const urlDisplay = document.getElementById('workspace-url-text');
-  if (urlDisplay) {
-    urlDisplay.textContent = info.displayUrl;
-  }
-
-  // 5. Scroll helper for mobile viewports
-  if (window.innerWidth < 768) {
-    const stage = document.getElementById('workspace-stage');
-    if (stage) {
-      stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+  const tagEl = document.getElementById('workspace-tool-tag');
+  if (tagEl) {
+    tagEl.textContent = info.tag;
   }
 }
 
-/**
- * Reloads current active iframe
- */
 function refreshActiveIframe() {
   if (!activeToolId) return;
-
   trackEvent('reload-tool', { tool: activeToolId });
 
   const iframe = document.getElementById(`iframe-${activeToolId}`);
   if (iframe) {
-    const targetUrl = resolveToolUrl(activeToolId);
+    const targetUrl = resolveToolUrl(activeToolId, true);
     iframe.src = 'about:blank';
     setTimeout(() => {
       iframe.src = targetUrl;
-    }, 150);
+    }, 120);
   }
 }
 
-/**
- * Opens active tool in a new browser tab
- */
 function openActiveToolExternal() {
-  const targetUrl = resolveToolUrl(activeToolId);
+  const targetUrl = resolveToolUrl(activeToolId, false);
   if (targetUrl) {
     trackEvent('open-tool-external', { tool: activeToolId, url: targetUrl });
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
   }
 }
 
-/**
- * Maximize workspace stage to fullscreen
- */
 function toggleWorkspaceFullscreen() {
   const stage = document.getElementById('workspace-stage');
-  const btnIcon = document.querySelector('#btn-fullscreen-iframe i');
+  const btn = document.getElementById('btn-fullscreen-iframe');
   if (!stage) return;
 
-  if (stage.classList.contains('fullscreen')) {
-    stage.classList.remove('fullscreen');
-    if (btnIcon) btnIcon.className = 'fas fa-expand';
-    document.body.style.overflow = '';
-    trackEvent('toggle-fullscreen', { fullscreen: false, tool: activeToolId });
-  } else {
-    stage.classList.add('fullscreen');
-    if (btnIcon) btnIcon.className = 'fas fa-compress';
-    document.body.style.overflow = 'hidden';
-    trackEvent('toggle-fullscreen', { fullscreen: true, tool: activeToolId });
+  const willEnter = !stage.classList.contains('fullscreen');
+  stage.classList.toggle('fullscreen', willEnter);
+  if (btn) {
+    btn.innerHTML = willEnter ? SVG_ICONS.compress : SVG_ICONS.expand;
+    btn.title = willEnter ? 'Exit fullscreen' : 'Toggle fullscreen';
   }
+  trackEvent('toggle-fullscreen', { fullscreen: willEnter, tool: activeToolId });
 }
 
 // ==========================================================================
-// 3. Modal Dialog Handlers
+// 7. Modals
 // ==========================================================================
 function openAboutModal() {
   trackEvent('open-about-modal');
   const dialog = document.getElementById('about-dialog');
   if (dialog) {
-    if (typeof dialog.showModal === 'function') {
-      dialog.showModal();
-    } else {
-      dialog.setAttribute('open', 'true');
-    }
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', 'true');
   }
 }
 
 function closeAboutModal() {
   const dialog = document.getElementById('about-dialog');
   if (dialog) {
-    if (typeof dialog.close === 'function') {
-      dialog.close();
-    } else {
-      dialog.removeAttribute('open');
-    }
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
   }
 }
 
@@ -818,45 +706,45 @@ function openToolInfoModal() {
   if (titleEl) titleEl.textContent = info.name;
   if (tagEl) tagEl.textContent = info.tag;
   if (descEl) descEl.textContent = info.desc;
-  if (iconEl) iconEl.innerHTML = `<i class="${info.iconClass}"></i>`;
-  if (linkEl) linkEl.href = info.url;
+  if (iconEl) iconEl.innerHTML = SVG_ICONS[info.iconKey] || SVG_ICONS.grid;
+  if (linkEl) linkEl.href = resolveToolUrl(activeToolId, false);
 
   if (dialog) {
-    if (typeof dialog.showModal === 'function') {
-      dialog.showModal();
-    } else {
-      dialog.setAttribute('open', 'true');
-    }
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', 'true');
   }
 }
 
 function closeToolInfoModal() {
   const dialog = document.getElementById('tool-info-dialog');
   if (dialog) {
-    if (typeof dialog.close === 'function') {
-      dialog.close();
-    } else {
-      dialog.removeAttribute('open');
-    }
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
   }
 }
 
-// State tracking variable for current active theme
+// ==========================================================================
+// 8. Theme Management & Bidirectional Iframe Sync
+// ==========================================================================
 let currentThemeState = 'dark';
 
-/**
- * Toggle theme between dark and light modes
- */
+function broadcastThemeToIframes(theme) {
+  document.querySelectorAll('.tool-iframe').forEach(iframe => {
+    try {
+      if (iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'theme-change', theme }, '*');
+      }
+    } catch (e) {}
+  });
+}
+
 function toggleTheme() {
   const targetTheme = currentThemeState === 'light' ? 'dark' : 'light';
   trackEvent('toggle-theme', { theme: targetTheme });
-  applyTheme(targetTheme);
+  applyTheme(targetTheme, true);
 }
 
-/**
- * Apply theme to html root, body, storage, and button icon
- */
-function applyTheme(theme) {
+function applyTheme(theme, broadcast = true) {
   currentThemeState = theme;
   document.documentElement.setAttribute('data-theme', theme);
   if (document.body) {
@@ -873,26 +761,22 @@ function applyTheme(theme) {
 
   const toggleBtn = document.getElementById('theme-toggle-btn');
   if (toggleBtn) {
-    const icon = toggleBtn.querySelector('i');
-    if (icon) {
-      if (theme === 'light') {
-        // Active theme is LIGHT -> Icon shows MOON (Click for Dark Theme)
-        icon.className = 'fas fa-moon';
-        toggleBtn.setAttribute('title', 'Switch to Dark Theme');
-        toggleBtn.setAttribute('aria-label', 'Switch to Dark Theme');
-      } else {
-        // Active theme is DARK -> Icon shows SUN (Click for Light Theme)
-        icon.className = 'fas fa-sun';
-        toggleBtn.setAttribute('title', 'Switch to Light Theme');
-        toggleBtn.setAttribute('aria-label', 'Switch to Light Theme');
-      }
+    if (theme === 'light') {
+      toggleBtn.innerHTML = SVG_ICONS.moon;
+      toggleBtn.setAttribute('title', 'Switch to Dark Theme');
+      toggleBtn.setAttribute('aria-label', 'Switch to Dark Theme');
+    } else {
+      toggleBtn.innerHTML = SVG_ICONS.sun;
+      toggleBtn.setAttribute('title', 'Switch to Light Theme');
+      toggleBtn.setAttribute('aria-label', 'Switch to Light Theme');
     }
+  }
+
+  if (broadcast) {
+    broadcastThemeToIframes(theme);
   }
 }
 
-/**
- * Initialize saved or system preference theme
- */
 function initTheme() {
   let savedTheme = null;
   try {
@@ -900,20 +784,40 @@ function initTheme() {
   } catch (e) {}
 
   if (savedTheme === 'light' || savedTheme === 'dark') {
-    applyTheme(savedTheme);
+    applyTheme(savedTheme, false);
   } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-    applyTheme('light');
+    applyTheme('light', false);
   } else {
-    applyTheme('dark');
+    applyTheme('dark', false);
   }
 }
 
-// Auto-initialize theme preference
 initTheme();
 
+// Receive theme sync from embedded tools
+window.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'theme-change' &&
+      (event.data.theme === 'light' || event.data.theme === 'dark')) {
+    if (event.data.theme !== currentThemeState) {
+      applyTheme(event.data.theme, true);
+    }
+  }
+});
+
 // ==========================================================================
-// 5. Global Window Exports (Immediately bound to window object)
+// 9. Hash Routing & Global Exports
 // ==========================================================================
+function handleHashChange() {
+  const fullHash = window.location.hash.replace('#', '').toLowerCase();
+  if (fullHash.startsWith('blog/')) {
+    const slug = fullHash.replace('blog/', '');
+    switchMainView('blog', false);
+    loadBlogEntry(slug, false);
+  } else if (fullHash === 'studio' || fullHash === 'blog' || fullHash === 'resources') {
+    switchMainView(fullHash, false);
+  }
+}
+
 window.trackEvent = trackEvent;
 window.toggleTheme = toggleTheme;
 window.applyTheme = applyTheme;
@@ -930,53 +834,41 @@ window.openAboutModal = openAboutModal;
 window.closeAboutModal = closeAboutModal;
 window.openToolInfoModal = openToolInfoModal;
 window.closeToolInfoModal = closeToolInfoModal;
-window.ensureBlogCatalog = ensureBlogCatalog;
-window.loadResources = loadResources;
-window.ensureResourcesCatalog = ensureResourcesCatalog;
 
 // ==========================================================================
-// 6. DOM Initialization & Event Listeners
+// 10. DOM Initialization
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', () => {
-  // Sync current theme state with DOM elements
-  applyTheme(currentThemeState);
+  applyTheme(currentThemeState, false);
 
-  // Pre-load blog entries and resources from markdown frontmatter
   ensureBlogCatalog();
   ensureResourcesCatalog();
 
-  // Bind theme toggle button
   const themeBtn = document.getElementById('theme-toggle-btn');
   if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
 
-  // Bind header about button
   const aboutBtn = document.getElementById('nav-about-btn');
   if (aboutBtn) aboutBtn.addEventListener('click', openAboutModal);
 
-  // Bind mobile sidebar toggle & backdrop
-  const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn');
-  if (sidebarToggleBtn) sidebarToggleBtn.addEventListener('click', toggleSidebar);
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', toggleSidebar);
 
   const sidebarBackdrop = document.getElementById('sidebar-backdrop');
   if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeSidebar);
 
-  // Bind sidebar navigation items
-  const sidebarNavItems = document.querySelectorAll('.sidebar-nav-item');
-  sidebarNavItems.forEach(item => {
+  document.querySelectorAll('.nav-tab, .drawer-nav-item').forEach(item => {
     item.addEventListener('click', () => {
       const view = item.dataset.view;
       if (view) switchMainView(view, true);
     });
   });
 
-  // Bind tool tabs inside Tool Studio
   const tabKnitting = document.getElementById('tab-knitting');
   if (tabKnitting) tabKnitting.addEventListener('click', () => switchToolTab('knitting', true));
 
   const tabPunchcard = document.getElementById('tab-punchcard');
   if (tabPunchcard) tabPunchcard.addEventListener('click', () => switchToolTab('punchcard', true));
 
-  // Bind browser toolbar action buttons
   const infoBtn = document.getElementById('btn-info-iframe');
   if (infoBtn) infoBtn.addEventListener('click', openToolInfoModal);
 
@@ -989,43 +881,34 @@ document.addEventListener('DOMContentLoaded', () => {
   const fullscreenBtn = document.getElementById('btn-fullscreen-iframe');
   if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleWorkspaceFullscreen);
 
-  // Modal backdrop click listeners
-  const aboutDialog = document.getElementById('about-dialog');
-  if (aboutDialog) {
-    aboutDialog.addEventListener('click', (event) => {
-      const rect = aboutDialog.getBoundingClientRect();
-      const isInDialog = (
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width
-      );
-      if (!isInDialog) {
-        closeAboutModal();
+  // Sync theme to iframes as soon as they finish loading
+  document.querySelectorAll('.tool-iframe').forEach(iframe => {
+    iframe.addEventListener('load', () => {
+      try {
+        if (iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: 'theme-change', theme: currentThemeState }, '*');
+        }
+      } catch (e) {}
+    });
+  });
+
+  // Backdrop click dismissal for native dialogs
+  ['about-dialog', 'tool-info-dialog'].forEach(dialogId => {
+    const dialog = document.getElementById(dialogId);
+    if (!dialog) return;
+    dialog.addEventListener('click', (event) => {
+      const rect = dialog.getBoundingClientRect();
+      const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+                     rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+      if (!inside) {
+        if (dialogId === 'about-dialog') closeAboutModal();
+        else closeToolInfoModal();
       }
     });
-  }
+  });
 
-  const infoDialog = document.getElementById('tool-info-dialog');
-  if (infoDialog) {
-    infoDialog.addEventListener('click', (event) => {
-      const rect = infoDialog.getBoundingClientRect();
-      const isInDialog = (
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width
-      );
-      if (!isInDialog) {
-        closeToolInfoModal();
-      }
-    });
-  }
-
-  // Bind browser back/forward or hash change listener
   window.addEventListener('hashchange', handleHashChange);
 
-  // Initialize view from URL hash or default to 'studio'
   const initialHash = window.location.hash.replace('#', '').toLowerCase();
   if (initialHash.startsWith('blog/')) {
     const slug = initialHash.replace('blog/', '');
@@ -1037,11 +920,9 @@ document.addEventListener('DOMContentLoaded', () => {
     switchMainView('studio', false);
   }
 
-  // Pre-load active tool inside studio
-  switchToolTab('knitting');
+  switchToolTab('knitting', false);
 });
 
-// Global key bindings (Escape key closes fullscreen, drawer, or modals)
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     const stage = document.getElementById('workspace-stage');
@@ -1054,6 +935,3 @@ document.addEventListener('keydown', (event) => {
     }
   }
 });
-
-
-
