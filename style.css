@@ -134,12 +134,50 @@ body {
   transform: scaleX(1);
 }
 
-.live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--sl-success);
-  box-shadow: 0 0 0 2px var(--sl-success-soft);
+.nav-tool-item {
+  position: relative;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-tool-item.active .nav-tab {
+  padding-right: 0.45rem;
+}
+
+.nav-standalone-btn {
+  display: none;
+  width: 24px;
+  height: 24px;
+  margin-right: 0.3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-dim);
+  text-decoration: none;
+  transition: color var(--sl-transition), background-color var(--sl-transition);
+}
+
+.nav-tool-item.active .nav-standalone-btn {
+  display: inline-flex;
+}
+
+.nav-standalone-btn:hover {
+  color: var(--sl-accent);
+  background: var(--sl-surface-hover);
+}
+
+.nav-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 0.25rem;
+  background: var(--sl-border);
+  flex-shrink: 0;
+}
+
+.sl-icon-xs {
+  width: 12px;
+  height: 12px;
 }
 
 /* Header Right Utility Controls */
@@ -285,16 +323,39 @@ body {
   color: var(--sl-accent);
 }
 
-.drawer-pill {
-  margin-left: auto;
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.1rem 0.4rem;
+.drawer-section-spaced {
+  margin-top: 1rem;
+}
+
+.drawer-tool-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.drawer-tool-row .drawer-nav-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.drawer-standalone-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--sl-radius-sm);
-  background: var(--sl-success-soft);
-  color: var(--sl-success);
-  border: 1px solid var(--sl-success-border);
+  border: 1px solid transparent;
+  color: var(--sl-text-dim);
+  text-decoration: none;
+  transition: var(--sl-transition);
+}
+
+.drawer-standalone-btn:hover {
+  background: var(--sl-surface-hover);
+  border-color: var(--sl-border);
+  color: var(--sl-accent);
 }
 
 .mobile-drawer-footer {
@@ -396,113 +457,6 @@ body {
   display: flex;
   flex-direction: column;
   background: var(--sl-bg);
-}
-
-.workspace-stage.fullscreen {
-  position: fixed;
-  inset: 0;
-  z-index: 1200;
-  background: var(--sl-bg);
-}
-
-/* Slim Utility Bar (40px) */
-.studio-bar {
-  height: 40px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0 0.75rem;
-  background: var(--sl-bg-inset);
-  border-bottom: 1px solid var(--sl-border);
-}
-
-.tool-tabs-container {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  min-width: 0;
-}
-
-.tool-tabs-container::-webkit-scrollbar {
-  display: none;
-}
-
-.tool-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  height: 28px;
-  padding: 0 0.75rem;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--sl-radius-sm);
-  color: var(--sl-text-muted);
-  font-family: var(--sl-font-ui);
-  font-size: 0.76rem;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: var(--sl-transition);
-}
-
-.tool-tab:hover {
-  background: var(--sl-surface);
-  color: var(--sl-text);
-}
-
-.tool-tab.active {
-  background: var(--sl-surface);
-  color: var(--sl-text);
-  border-color: var(--sl-border);
-  box-shadow: inset 0 -2px 0 var(--sl-accent);
-}
-
-.tool-tab.active .tab-icon {
-  color: var(--sl-accent);
-}
-
-.studio-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  flex-shrink: 0;
-}
-
-.studio-tag {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--sl-text-dim);
-  padding: 0.15rem 0.5rem;
-  margin-right: 0.35rem;
-  border: 1px solid var(--sl-border-subtle);
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-surface);
-}
-
-.studio-action-btn {
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--sl-radius-sm);
-  color: var(--sl-text-muted);
-  cursor: pointer;
-  transition: var(--sl-transition);
-}
-
-.studio-action-btn:hover {
-  background: var(--sl-surface-hover);
-  border-color: var(--sl-border);
-  color: var(--sl-accent);
 }
 
 /* Seamless Iframe Viewport */
@@ -1235,68 +1189,10 @@ dialog.tool-info-dialog {
   flex-wrap: wrap;
 }
 
-/* Tool Info Modal */
-.tool-info-content {
-  padding: 1.5rem;
-}
-
-.tool-info-body {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.tool-info-header {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding-right: 2rem;
-}
-
-.tool-icon-wrapper {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-accent-soft);
-  border: 1px solid var(--sl-accent-border);
-  color: var(--sl-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.tool-info-title {
-  font-family: var(--sl-font-display);
-  font-size: 1.75rem;
-  font-weight: normal;
-  line-height: 1.1;
-}
-
-.tool-tag {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--sl-text-dim);
-}
-
-.tool-info-desc {
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: var(--sl-text-muted);
-}
-
-.tool-info-footer {
-  display: flex;
-  gap: 0.65rem;
-  flex-wrap: wrap;
-  padding-top: 0.25rem;
-}
-
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
-@media (max-width: 768px) {
+@media (max-width: 860px) {
   .primary-nav {
     display: none;
   }
@@ -1321,19 +1217,6 @@ dialog.tool-info-dialog {
     font-size: 1.6rem;
   }
 
-  .studio-bar {
-    padding: 0 0.5rem;
-  }
-
-  .studio-tag {
-    display: none;
-  }
-
-  .tool-tab {
-    padding: 0 0.6rem;
-    font-size: 0.72rem;
-  }
-
   .dialog-hero {
     grid-template-columns: 1fr;
     gap: 1.25rem;
@@ -1350,11 +1233,5 @@ dialog.tool-info-dialog {
 
   #view-blog, #view-resources {
     padding: 1.5rem 1rem 3rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .tab-icon {
-    display: none;
   }
 }

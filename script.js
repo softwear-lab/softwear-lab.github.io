@@ -144,6 +144,34 @@ function trackEvent(eventName, eventData = {}) {
 // ==========================================================================
 // 2. View Switching & Mobile Drawer
 // ==========================================================================
+function syncNavActiveState() {
+  document.querySelectorAll('.nav-tab, .drawer-nav-item').forEach(item => {
+    const view = item.dataset.view;
+    const tool = item.dataset.tool;
+    const isActive = tool
+      ? (activeViewId === 'studio' && activeToolId === tool)
+      : (activeViewId === view);
+    item.classList.toggle('active', isActive);
+  });
+
+  document.querySelectorAll('.nav-tool-item').forEach(group => {
+    const isMatch = activeViewId === 'studio' && group.dataset.toolItem === activeToolId;
+    group.classList.toggle('active', isMatch);
+  });
+}
+
+function updateUrlHash(targetHash) {
+  if (!targetHash) return;
+  const full = targetHash.startsWith('#') ? targetHash : `#${targetHash}`;
+  if (window.location.hash !== full) {
+    try {
+      history.replaceState(null, '', full);
+    } catch (e) {
+      window.location.hash = full;
+    }
+  }
+}
+
 function switchMainView(viewId, isUserAction = false) {
   const validViews = ['studio', 'blog', 'resources'];
   if (!validViews.includes(viewId)) return;
@@ -158,27 +186,22 @@ function switchMainView(viewId, isUserAction = false) {
     view.classList.toggle('active', view.id === `view-${viewId}`);
   });
 
-  document.querySelectorAll('.nav-tab, .drawer-nav-item').forEach(item => {
-    item.classList.toggle('active', item.dataset.view === viewId);
-  });
+  syncNavActiveState();
 
-  if (window.location.hash !== `#${viewId}` && !(viewId === 'blog' && window.location.hash.startsWith('#blog/'))) {
-    try {
-      history.replaceState(null, '', `#${viewId}`);
-    } catch (e) {
-      window.location.hash = `#${viewId}`;
+  if (viewId === 'studio') {
+    switchToolTab(activeToolId || 'knitting', false);
+  } else {
+    if (!(viewId === 'blog' && window.location.hash.startsWith('#blog/'))) {
+      updateUrlHash(viewId);
+    }
+    if (viewId === 'blog') {
+      loadBlogEntry(currentBlogSlug, false);
+    } else if (viewId === 'resources') {
+      loadResources();
     }
   }
 
   closeSidebar();
-
-  if (viewId === 'studio') {
-    switchToolTab(activeToolId || 'knitting', false);
-  } else if (viewId === 'blog') {
-    loadBlogEntry(currentBlogSlug, false);
-  } else if (viewId === 'resources') {
-    loadResources();
-  }
 }
 
 function toggleSidebar() {
@@ -604,6 +627,12 @@ function switchToolTab(toolId, isUserAction = false) {
   if (!info) return;
 
   activeToolId = toolId;
+  activeViewId = 'studio';
+
+  document.querySelectorAll('.content-view').forEach(view => {
+    view.classList.toggle('active', view.id === 'view-studio');
+  });
+
   const targetUrl = resolveToolUrl(toolId, true);
 
   if (isUserAction) {
@@ -622,30 +651,9 @@ function switchToolTab(toolId, isUserAction = false) {
     f.classList.toggle('active', f.id === `iframe-${toolId}`);
   });
 
-  document.querySelectorAll('.tool-tab').forEach(tab => {
-    const isMatch = tab.id === `tab-${toolId}`;
-    tab.classList.toggle('active', isMatch);
-    tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
-  });
-
-  const tagEl = document.getElementById('workspace-tool-tag');
-  if (tagEl) {
-    tagEl.textContent = info.tag;
-  }
-}
-
-function refreshActiveIframe() {
-  if (!activeToolId) return;
-  trackEvent('reload-tool', { tool: activeToolId });
-
-  const iframe = document.getElementById(`iframe-${activeToolId}`);
-  if (iframe) {
-    const targetUrl = resolveToolUrl(activeToolId, true);
-    iframe.src = 'about:blank';
-    setTimeout(() => {
-      iframe.src = targetUrl;
-    }, 120);
-  }
+  syncNavActiveState();
+  updateUrlHash(toolId);
+  closeSidebar();
 }
 
 function openActiveToolExternal() {
@@ -654,20 +662,6 @@ function openActiveToolExternal() {
     trackEvent('open-tool-external', { tool: activeToolId, url: targetUrl });
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
   }
-}
-
-function toggleWorkspaceFullscreen() {
-  const stage = document.getElementById('workspace-stage');
-  const btn = document.getElementById('btn-fullscreen-iframe');
-  if (!stage) return;
-
-  const willEnter = !stage.classList.contains('fullscreen');
-  stage.classList.toggle('fullscreen', willEnter);
-  if (btn) {
-    btn.innerHTML = willEnter ? SVG_ICONS.compress : SVG_ICONS.expand;
-    btn.title = willEnter ? 'Exit fullscreen' : 'Toggle fullscreen';
-  }
-  trackEvent('toggle-fullscreen', { fullscreen: willEnter, tool: activeToolId });
 }
 
 // ==========================================================================
@@ -684,39 +678,6 @@ function openAboutModal() {
 
 function closeAboutModal() {
   const dialog = document.getElementById('about-dialog');
-  if (dialog) {
-    if (typeof dialog.close === 'function') dialog.close();
-    else dialog.removeAttribute('open');
-  }
-}
-
-function openToolInfoModal() {
-  const info = toolCatalog[activeToolId];
-  if (!info) return;
-
-  trackEvent('open-tool-info-modal', { tool: activeToolId, name: info.name });
-
-  const dialog = document.getElementById('tool-info-dialog');
-  const titleEl = document.getElementById('info-modal-title');
-  const tagEl = document.getElementById('info-modal-tag');
-  const descEl = document.getElementById('info-modal-desc');
-  const iconEl = document.getElementById('info-modal-icon');
-  const linkEl = document.getElementById('info-modal-link');
-
-  if (titleEl) titleEl.textContent = info.name;
-  if (tagEl) tagEl.textContent = info.tag;
-  if (descEl) descEl.textContent = info.desc;
-  if (iconEl) iconEl.innerHTML = SVG_ICONS[info.iconKey] || SVG_ICONS.grid;
-  if (linkEl) linkEl.href = resolveToolUrl(activeToolId, false);
-
-  if (dialog) {
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', 'true');
-  }
-}
-
-function closeToolInfoModal() {
-  const dialog = document.getElementById('tool-info-dialog');
   if (dialog) {
     if (typeof dialog.close === 'function') dialog.close();
     else dialog.removeAttribute('open');
@@ -807,15 +768,23 @@ window.addEventListener('message', (event) => {
 // ==========================================================================
 // 9. Hash Routing & Global Exports
 // ==========================================================================
-function handleHashChange() {
-  const fullHash = window.location.hash.replace('#', '').toLowerCase();
+function applyRouteFromHash(hashStr) {
+  const fullHash = (hashStr || '').replace('#', '').toLowerCase();
   if (fullHash.startsWith('blog/')) {
     const slug = fullHash.replace('blog/', '');
     switchMainView('blog', false);
     loadBlogEntry(slug, false);
-  } else if (fullHash === 'studio' || fullHash === 'blog' || fullHash === 'resources') {
+  } else if (fullHash === 'knitting' || fullHash === 'punchcard') {
+    switchToolTab(fullHash, false);
+  } else if (fullHash === 'blog' || fullHash === 'resources' || fullHash === 'studio') {
     switchMainView(fullHash, false);
+  } else {
+    switchToolTab(activeToolId || 'knitting', false);
   }
+}
+
+function handleHashChange() {
+  applyRouteFromHash(window.location.hash);
 }
 
 window.trackEvent = trackEvent;
@@ -827,13 +796,9 @@ window.switchToolTab = switchToolTab;
 window.toggleSidebar = toggleSidebar;
 window.openSidebar = openSidebar;
 window.closeSidebar = closeSidebar;
-window.refreshActiveIframe = refreshActiveIframe;
 window.openActiveToolExternal = openActiveToolExternal;
-window.toggleWorkspaceFullscreen = toggleWorkspaceFullscreen;
 window.openAboutModal = openAboutModal;
 window.closeAboutModal = closeAboutModal;
-window.openToolInfoModal = openToolInfoModal;
-window.closeToolInfoModal = closeToolInfoModal;
 
 // ==========================================================================
 // 10. DOM Initialization
@@ -843,6 +808,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   ensureBlogCatalog();
   ensureResourcesCatalog();
+
+  // Resolve standalone tool links for both local dev and GitHub Pages
+  document.querySelectorAll('.nav-standalone-btn, .drawer-standalone-btn').forEach(link => {
+    const toolId = link.dataset.tool;
+    if (toolId) {
+      link.href = resolveToolUrl(toolId, false);
+    }
+  });
 
   const themeBtn = document.getElementById('theme-toggle-btn');
   if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
@@ -858,28 +831,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelectorAll('.nav-tab, .drawer-nav-item').forEach(item => {
     item.addEventListener('click', () => {
+      const tool = item.dataset.tool;
       const view = item.dataset.view;
-      if (view) switchMainView(view, true);
+      if (tool) {
+        switchToolTab(tool, true);
+      } else if (view) {
+        switchMainView(view, true);
+      }
     });
   });
-
-  const tabKnitting = document.getElementById('tab-knitting');
-  if (tabKnitting) tabKnitting.addEventListener('click', () => switchToolTab('knitting', true));
-
-  const tabPunchcard = document.getElementById('tab-punchcard');
-  if (tabPunchcard) tabPunchcard.addEventListener('click', () => switchToolTab('punchcard', true));
-
-  const infoBtn = document.getElementById('btn-info-iframe');
-  if (infoBtn) infoBtn.addEventListener('click', openToolInfoModal);
-
-  const refreshBtn = document.getElementById('btn-refresh-iframe');
-  if (refreshBtn) refreshBtn.addEventListener('click', refreshActiveIframe);
-
-  const externalBtn = document.getElementById('btn-external-iframe');
-  if (externalBtn) externalBtn.addEventListener('click', openActiveToolExternal);
-
-  const fullscreenBtn = document.getElementById('btn-fullscreen-iframe');
-  if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleWorkspaceFullscreen);
 
   // Sync theme to iframes as soon as they finish loading
   document.querySelectorAll('.tool-iframe').forEach(iframe => {
@@ -892,46 +852,26 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Backdrop click dismissal for native dialogs
-  ['about-dialog', 'tool-info-dialog'].forEach(dialogId => {
-    const dialog = document.getElementById(dialogId);
-    if (!dialog) return;
-    dialog.addEventListener('click', (event) => {
-      const rect = dialog.getBoundingClientRect();
+  // Backdrop click dismissal for About dialog
+  const aboutDialog = document.getElementById('about-dialog');
+  if (aboutDialog) {
+    aboutDialog.addEventListener('click', (event) => {
+      const rect = aboutDialog.getBoundingClientRect();
       const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
                      rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
       if (!inside) {
-        if (dialogId === 'about-dialog') closeAboutModal();
-        else closeToolInfoModal();
+        closeAboutModal();
       }
     });
-  });
-
-  window.addEventListener('hashchange', handleHashChange);
-
-  const initialHash = window.location.hash.replace('#', '').toLowerCase();
-  if (initialHash.startsWith('blog/')) {
-    const slug = initialHash.replace('blog/', '');
-    switchMainView('blog', false);
-    loadBlogEntry(slug, false);
-  } else if (initialHash === 'blog' || initialHash === 'resources' || initialHash === 'studio') {
-    switchMainView(initialHash, false);
-  } else {
-    switchMainView('studio', false);
   }
 
-  switchToolTab('knitting', false);
+  window.addEventListener('hashchange', handleHashChange);
+  applyRouteFromHash(window.location.hash);
 });
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
-    const stage = document.getElementById('workspace-stage');
-    if (stage && stage.classList.contains('fullscreen')) {
-      toggleWorkspaceFullscreen();
-    } else {
-      closeSidebar();
-      closeAboutModal();
-      closeToolInfoModal();
-    }
+    closeSidebar();
+    closeAboutModal();
   }
 });
