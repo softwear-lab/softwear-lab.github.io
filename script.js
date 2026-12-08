@@ -18,7 +18,9 @@ const SVG_ICONS = {
   book: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
   bookmark: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
   studio: '<svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
-  alert: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+  alert: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  type: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
+  ruler: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>'
 };
 
 function mapFrontmatterIcon(iconName) {
@@ -38,11 +40,60 @@ function mapFrontmatterIcon(iconName) {
 // 1. State tracking & tool metadata mapping
 let activeToolId = 'knitting';
 let activeViewId = 'studio';
+let currentLangState = 'en';
+let pendingChartHandoff = null;
+const loadedToolIframes = new Set();
+
+const HUB_I18N = {
+  en: {
+    nav_blog: 'Blog',
+    nav_resources: 'Resources',
+    nav_about: 'About',
+    drawer_tools: 'Tools',
+    drawer_reading: 'Reading',
+    blog_articles: 'Articles',
+    blog_loading: 'Loading articles...',
+    resources_badge: 'Curated Directory',
+    resources_title: 'Useful <span class="accent-text">Resources</span>',
+    resources_subtitle: 'A hand-picked collection of tools, documentation, open hardware projects, and research papers at the crossroads of textile craft and computer science.',
+    resources_loading: 'Loading curated resources...',
+    about_title: 'Connecting the worlds of <span class="accent-text">textiles</span> and <span class="accent-text">code</span>.',
+    about_desc: "Hi, I'm Anna. I design and build open-source utilities at the intersection of knitting, craft, and digital fabrication. By turning logic into stitches and hardware scans into design data, I create tools to help makers bridge the tactile and the technical.",
+    about_github: 'Visit GitHub',
+    about_close: 'Close',
+    open_standalone: 'Open standalone',
+    switch_to_dark: 'Switch to Dark Theme',
+    switch_to_light: 'Switch to Light Theme'
+  },
+  pl: {
+    nav_blog: 'Blog',
+    nav_resources: 'Zasoby',
+    nav_about: 'O mnie',
+    drawer_tools: 'Narzędzia',
+    drawer_reading: 'Czytelnia',
+    blog_articles: 'Artykuły',
+    blog_loading: 'Ładowanie artykułów...',
+    resources_badge: 'Katalog źródeł',
+    resources_title: 'Przydatne <span class="accent-text">Zasoby</span>',
+    resources_subtitle: 'Wybrany zbiór narzędzi, dokumentacji, projektów open hardware i publikacji na styku rękodzieła tekstylnego i informatyki.',
+    resources_loading: 'Ładowanie zasobów...',
+    about_title: 'Łączę świat <span class="accent-text">tekstyliów</span> i <span class="accent-text">kodu</span>.',
+    about_desc: 'Cześć, jestem Anna. Projektuję i tworzę otwarte narzędzia na styku dziewiarstwa, rękodzieła i cyfrowej fabrykacji — zamieniając logikę w oczka, a skany kart perforowanych w gotowe schematy.',
+    about_github: 'Zobacz GitHub',
+    about_close: 'Zamknij',
+    open_standalone: 'Otwórz osobno',
+    switch_to_dark: 'Przełącz na ciemny motyw',
+    switch_to_light: 'Przełącz na jasny motyw'
+  }
+};
 
 const toolCatalog = {
   knitting: {
     id: 'knitting',
-    name: 'Knitting Chart Generator',
+    name: 'Chart Generator',
+    namePl: 'Generator schematów',
+    shortDesc: 'Photos to stitch charts, yarn math & KH-930 exports',
+    shortDescPl: 'Zdjęcia na schematy, zużycie włóczki i eksport KH-930',
     tag: 'Design Tool',
     iconKey: 'grid',
     desc: 'Create, customize, and download grid-based patterns for knitting. Design complex colorwork or stitch charts with visual grids, custom yarn palettes, and written instructions.',
@@ -53,12 +104,41 @@ const toolCatalog = {
   punchcard: {
     id: 'punchcard',
     name: 'Punchcard Scanner',
+    namePl: 'Skaner kart perforowanych',
+    shortDesc: 'Digitize punchcards, cross-stitch & filet photos to 1-bit PNG',
+    shortDescPl: 'Digitalizacja kart perforowanych, haftu i siatki szydełkowej',
     tag: 'Computer Vision',
     iconKey: 'scan',
     desc: 'Scan and digitize physical knitting machine punchcards, cross-stitch charts, and crochet filet grids directly in your browser with perspective correction and manual cell editing.',
     url: 'https://softwear-lab.github.io/punchcard-scanner/',
     localPath: '../punchcard-scanner/index.html',
     displayUrl: 'softwear-lab.github.io/punchcard-scanner/'
+  },
+  alphabet: {
+    id: 'alphabet',
+    name: 'Alphabet Typesetter',
+    namePl: 'Składacz alfabetów',
+    shortDesc: 'Bit-exact text-to-stitch charts with Polish diacritics & KH-930 mirror',
+    shortDescPl: 'Tekst na schematy 1-bit z polskimi znakami i lustrem KH-930',
+    tag: 'Typesetting',
+    iconKey: 'type',
+    desc: 'Typeset words and multi-line phrases into bit-exact 1-bit knitting charts using built-in pixel alphabets, with Brother grid numbering, float warnings, and KH-930 mirrored PNG export.',
+    url: 'https://softwear-lab.github.io/bitmap-alphabet-chart/',
+    localPath: '../bitmap-alphabet-chart/index.html',
+    displayUrl: 'softwear-lab.github.io/bitmap-alphabet-chart/'
+  },
+  shaping: {
+    id: 'shaping',
+    name: 'Shaping Calculator',
+    namePl: 'Kalkulator wykrojów',
+    shortDesc: 'Swatch gauge, tapers, short-row shoulders & Brother RC schedules',
+    shortDescPl: 'Próbka ściegu, skosy, rzędy skrócone ramion i licznik rzędów RC',
+    tag: 'Calculator',
+    iconKey: 'ruler',
+    desc: 'Convert swatch gauge and garment measurements into Brother KH-930 / KR-850 needle counts and checkable row-by-row shaping schedules for tapers, sloped shoulders, and curved armholes.',
+    url: 'https://softwear-lab.github.io/garment-shaping-calc/',
+    localPath: '../garment-shaping-calc/index.html',
+    displayUrl: 'softwear-lab.github.io/garment-shaping-calc/'
   }
 };
 
@@ -144,19 +224,50 @@ function trackEvent(eventName, eventData = {}) {
 // ==========================================================================
 // 2. View Switching & Mobile Drawer
 // ==========================================================================
+function getToolDisplayName(info) {
+  if (!info) return '';
+  return currentLangState === 'pl' ? (info.namePl || info.name) : info.name;
+}
+
+function getToolShortDesc(info) {
+  if (!info) return '';
+  return currentLangState === 'pl' ? (info.shortDescPl || info.shortDesc || '') : (info.shortDesc || '');
+}
+
 function syncNavActiveState() {
-  document.querySelectorAll('.nav-tab, .drawer-nav-item').forEach(item => {
+  const isStudio = activeViewId === 'studio';
+  const activeInfo = toolCatalog[activeToolId] || toolCatalog.knitting;
+
+  const switcher = document.getElementById('nav-tool-switcher');
+  const switcherBtn = document.getElementById('tool-switcher-btn');
+  const activeIconEl = document.getElementById('active-tool-icon');
+  const activeNameEl = document.getElementById('active-tool-name');
+  const standaloneLink = document.getElementById('active-tool-standalone');
+
+  if (switcher) switcher.classList.toggle('active', isStudio);
+  if (switcherBtn) switcherBtn.classList.toggle('active', isStudio);
+  if (activeInfo) {
+    if (activeIconEl) activeIconEl.innerHTML = SVG_ICONS[activeInfo.iconKey] || SVG_ICONS.grid;
+    if (activeNameEl) activeNameEl.textContent = getToolDisplayName(activeInfo);
+    if (standaloneLink) {
+      standaloneLink.href = resolveToolUrl(activeInfo.id, false);
+      const t = HUB_I18N[currentLangState] || HUB_I18N.en;
+      standaloneLink.title = `${t.open_standalone}: ${getToolDisplayName(activeInfo)}`;
+      standaloneLink.setAttribute('aria-label', `${t.open_standalone}: ${getToolDisplayName(activeInfo)}`);
+    }
+  }
+
+  document.querySelectorAll('.nav-tab[data-view], .drawer-nav-item').forEach(item => {
     const view = item.dataset.view;
     const tool = item.dataset.tool;
     const isActive = tool
-      ? (activeViewId === 'studio' && activeToolId === tool)
+      ? (isStudio && activeToolId === tool)
       : (activeViewId === view);
     item.classList.toggle('active', isActive);
   });
 
-  document.querySelectorAll('.nav-tool-item').forEach(group => {
-    const isMatch = activeViewId === 'studio' && group.dataset.toolItem === activeToolId;
-    group.classList.toggle('active', isMatch);
+  document.querySelectorAll('.tool-menu-row').forEach(row => {
+    row.classList.toggle('active', isStudio && row.dataset.tool === activeToolId);
   });
 }
 
@@ -620,8 +731,124 @@ async function loadResources() {
 }
 
 // ==========================================================================
-// 6. Tool Studio Controls
+// 6. Tool Studio Controls, Tool Switcher Dropdown & Cross-Tool Handoff
 // ==========================================================================
+function closeToolSwitcherMenu() {
+  const switcher = document.getElementById('nav-tool-switcher');
+  const btn = document.getElementById('tool-switcher-btn');
+  const menu = document.getElementById('tool-switcher-menu');
+  if (switcher) switcher.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  if (menu) menu.classList.add('hidden');
+}
+
+function openToolSwitcherMenu() {
+  const switcher = document.getElementById('nav-tool-switcher');
+  const btn = document.getElementById('tool-switcher-btn');
+  const menu = document.getElementById('tool-switcher-menu');
+  if (switcher) switcher.classList.add('open');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  if (menu) menu.classList.remove('hidden');
+}
+
+function toggleToolSwitcherMenu() {
+  const menu = document.getElementById('tool-switcher-menu');
+  if (!menu) return;
+  if (menu.classList.contains('hidden')) openToolSwitcherMenu();
+  else closeToolSwitcherMenu();
+}
+
+function renderToolNavigation() {
+  const menu = document.getElementById('tool-switcher-menu');
+  const drawerNav = document.getElementById('drawer-tools-nav');
+  const t = HUB_I18N[currentLangState] || HUB_I18N.en;
+  const tools = Object.values(toolCatalog);
+
+  if (menu) {
+    menu.innerHTML = tools.map(info => {
+      const isMatch = activeViewId === 'studio' && activeToolId === info.id;
+      const label = getToolDisplayName(info);
+      const desc = getToolShortDesc(info);
+      const extUrl = resolveToolUrl(info.id, false);
+      const iconSvg = SVG_ICONS[info.iconKey] || SVG_ICONS.grid;
+      return `
+        <div class="tool-menu-row ${isMatch ? 'active' : ''}" data-tool="${info.id}">
+          <button type="button" class="tool-menu-item" role="menuitem" id="menu-tool-${info.id}" data-tool="${info.id}">
+            <span class="tool-menu-icon">${iconSvg}</span>
+            <span class="tool-menu-copy">
+              <span class="tool-menu-title">${label}</span>
+              <span class="tool-menu-desc">${desc}</span>
+            </span>
+          </button>
+          <a href="${extUrl}" target="_blank" rel="noopener noreferrer" class="tool-menu-ext" title="${t.open_standalone}" aria-label="${t.open_standalone}: ${label}" data-tool="${info.id}">
+            ${SVG_ICONS.external}
+          </a>
+        </div>`;
+    }).join('');
+
+    menu.querySelectorAll('.tool-menu-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const toolId = btn.dataset.tool;
+        closeToolSwitcherMenu();
+        if (toolId) switchToolTab(toolId, true);
+      });
+    });
+  }
+
+  if (drawerNav) {
+    drawerNav.innerHTML = tools.map(info => {
+      const isMatch = activeViewId === 'studio' && activeToolId === info.id;
+      const label = getToolDisplayName(info);
+      const extUrl = resolveToolUrl(info.id, false);
+      const iconSvg = SVG_ICONS[info.iconKey] || SVG_ICONS.grid;
+      return `
+        <div class="drawer-tool-row">
+          <button type="button" class="drawer-nav-item ${isMatch ? 'active' : ''}" data-view="studio" data-tool="${info.id}">
+            ${iconSvg}
+            <span>${label}</span>
+          </button>
+          <a href="${extUrl}" target="_blank" rel="noopener noreferrer" class="drawer-standalone-btn" data-tool="${info.id}" title="${t.open_standalone}" aria-label="${t.open_standalone}: ${label}">
+            ${SVG_ICONS.external}
+          </a>
+        </div>`;
+    }).join('');
+
+    drawerNav.querySelectorAll('.drawer-nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const toolId = btn.dataset.tool;
+        if (toolId) switchToolTab(toolId, true);
+      });
+    });
+  }
+}
+
+function flushPendingChartHandoff() {
+  if (!pendingChartHandoff) return;
+  const iframe = document.getElementById('iframe-knitting');
+  if (!iframe || !iframe.contentWindow || !loadedToolIframes.has('knitting')) return;
+  const payload = pendingChartHandoff;
+  pendingChartHandoff = null;
+  try {
+    iframe.contentWindow.postMessage({
+      type: 'load-external-image',
+      dataUrl: payload.dataUrl,
+      filename: payload.filename || 'scanned-pattern.png',
+      cols: payload.cols || null,
+      rows: payload.rows || null,
+      preferOriginal: Boolean(payload.preferOriginal)
+    }, '*');
+  } catch (e) {}
+}
+
+function handleOpenInChartGenerator(payload) {
+  if (!payload || !payload.dataUrl) return;
+  pendingChartHandoff = payload;
+  switchToolTab('knitting', true);
+  if (loadedToolIframes.has('knitting')) {
+    flushPendingChartHandoff();
+  }
+}
+
 function switchToolTab(toolId, isUserAction = false) {
   const info = toolCatalog[toolId];
   if (!info) return;
@@ -653,6 +880,7 @@ function switchToolTab(toolId, isUserAction = false) {
 
   syncNavActiveState();
   updateUrlHash(toolId);
+  closeToolSwitcherMenu();
   closeSidebar();
 }
 
@@ -685,18 +913,26 @@ function closeAboutModal() {
 }
 
 // ==========================================================================
-// 8. Theme Management & Bidirectional Iframe Sync
+// 8. Theme & Language Management (Bidirectional Iframe Sync)
 // ==========================================================================
 let currentThemeState = 'dark';
 
-function broadcastThemeToIframes(theme) {
+function broadcastToIframes(message) {
   document.querySelectorAll('.tool-iframe').forEach(iframe => {
     try {
       if (iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: 'theme-change', theme }, '*');
+        iframe.contentWindow.postMessage(message, '*');
       }
     } catch (e) {}
   });
+}
+
+function broadcastThemeToIframes(theme) {
+  broadcastToIframes({ type: 'theme-change', theme });
+}
+
+function broadcastLanguageToIframes(lang) {
+  broadcastToIframes({ type: 'lang-change', lang });
 }
 
 function toggleTheme() {
@@ -721,15 +957,16 @@ function applyTheme(theme, broadcast = true) {
   }
 
   const toggleBtn = document.getElementById('theme-toggle-btn');
+  const t = HUB_I18N[currentLangState] || HUB_I18N.en;
   if (toggleBtn) {
     if (theme === 'light') {
       toggleBtn.innerHTML = SVG_ICONS.moon;
-      toggleBtn.setAttribute('title', 'Switch to Dark Theme');
-      toggleBtn.setAttribute('aria-label', 'Switch to Dark Theme');
+      toggleBtn.setAttribute('title', t.switch_to_dark);
+      toggleBtn.setAttribute('aria-label', t.switch_to_dark);
     } else {
       toggleBtn.innerHTML = SVG_ICONS.sun;
-      toggleBtn.setAttribute('title', 'Switch to Light Theme');
-      toggleBtn.setAttribute('aria-label', 'Switch to Light Theme');
+      toggleBtn.setAttribute('title', t.switch_to_light);
+      toggleBtn.setAttribute('aria-label', t.switch_to_light);
     }
   }
 
@@ -753,15 +990,74 @@ function initTheme() {
   }
 }
 
-initTheme();
+function applyLanguage(lang, broadcast = true) {
+  const normalized = lang === 'pl' ? 'pl' : 'en';
+  currentLangState = normalized;
+  document.documentElement.setAttribute('lang', normalized);
 
-// Receive theme sync from embedded tools
+  try {
+    localStorage.setItem('softwear-lang', normalized);
+    localStorage.setItem('knitting-chart-lang', normalized);
+  } catch (e) {}
+
+  const dict = HUB_I18N[normalized] || HUB_I18N.en;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (key && dict[key] !== undefined) {
+      el.textContent = dict[key];
+    }
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.getAttribute('data-i18n-html');
+    if (key && dict[key] !== undefined) {
+      el.innerHTML = dict[key];
+    }
+  });
+
+  const langLabel = document.getElementById('lang-toggle-label');
+  if (langLabel) langLabel.textContent = normalized.toUpperCase();
+
+  renderToolNavigation();
+  syncNavActiveState();
+  applyTheme(currentThemeState, false);
+
+  if (broadcast) {
+    broadcastLanguageToIframes(normalized);
+  }
+}
+
+function toggleLanguage() {
+  const next = currentLangState === 'en' ? 'pl' : 'en';
+  trackEvent('toggle-language', { lang: next });
+  applyLanguage(next, true);
+}
+
+function initLanguage() {
+  let savedLang = null;
+  try {
+    savedLang = localStorage.getItem('softwear-lang') || localStorage.getItem('knitting-chart-lang');
+  } catch (e) {}
+  currentLangState = savedLang === 'pl' ? 'pl' : 'en';
+}
+
+initTheme();
+initLanguage();
+
+// Receive theme sync, language sync, and cross-tool handoff messages from embedded tools
 window.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'theme-change' &&
+  if (!event.data || typeof event.data !== 'object') return;
+  if (event.data.type === 'theme-change' &&
       (event.data.theme === 'light' || event.data.theme === 'dark')) {
     if (event.data.theme !== currentThemeState) {
       applyTheme(event.data.theme, true);
     }
+  } else if (event.data.type === 'lang-change' &&
+             (event.data.lang === 'en' || event.data.lang === 'pl')) {
+    if (event.data.lang !== currentLangState) {
+      applyLanguage(event.data.lang, true);
+    }
+  } else if (event.data.type === 'open-in-chart-generator') {
+    handleOpenInChartGenerator(event.data);
   }
 });
 
@@ -774,7 +1070,7 @@ function applyRouteFromHash(hashStr) {
     const slug = fullHash.replace('blog/', '');
     switchMainView('blog', false);
     loadBlogEntry(slug, false);
-  } else if (fullHash === 'knitting' || fullHash === 'punchcard') {
+  } else if (toolCatalog[fullHash]) {
     switchToolTab(fullHash, false);
   } else if (fullHash === 'blog' || fullHash === 'resources' || fullHash === 'studio') {
     switchMainView(fullHash, false);
@@ -790,6 +1086,8 @@ function handleHashChange() {
 window.trackEvent = trackEvent;
 window.toggleTheme = toggleTheme;
 window.applyTheme = applyTheme;
+window.toggleLanguage = toggleLanguage;
+window.applyLanguage = applyLanguage;
 window.switchMainView = switchMainView;
 window.loadBlogEntry = loadBlogEntry;
 window.switchToolTab = switchToolTab;
@@ -804,21 +1102,32 @@ window.closeAboutModal = closeAboutModal;
 // 10. DOM Initialization
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', () => {
+  applyLanguage(currentLangState, false);
   applyTheme(currentThemeState, false);
 
   ensureBlogCatalog();
   ensureResourcesCatalog();
 
-  // Resolve standalone tool links for both local dev and GitHub Pages
-  document.querySelectorAll('.nav-standalone-btn, .drawer-standalone-btn').forEach(link => {
-    const toolId = link.dataset.tool;
-    if (toolId) {
-      link.href = resolveToolUrl(toolId, false);
+  const toolSwitcherBtn = document.getElementById('tool-switcher-btn');
+  if (toolSwitcherBtn) {
+    toolSwitcherBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleToolSwitcherMenu();
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const switcher = document.getElementById('nav-tool-switcher');
+    if (switcher && !switcher.contains(e.target)) {
+      closeToolSwitcherMenu();
     }
   });
 
   const themeBtn = document.getElementById('theme-toggle-btn');
   if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
+  const langBtn = document.getElementById('lang-toggle-btn');
+  if (langBtn) langBtn.addEventListener('click', toggleLanguage);
 
   const aboutBtn = document.getElementById('nav-about-btn');
   if (aboutBtn) aboutBtn.addEventListener('click', openAboutModal);
@@ -829,26 +1138,31 @@ document.addEventListener('DOMContentLoaded', () => {
   const sidebarBackdrop = document.getElementById('sidebar-backdrop');
   if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeSidebar);
 
-  document.querySelectorAll('.nav-tab, .drawer-nav-item').forEach(item => {
+  document.querySelectorAll('.nav-tab[data-view], .drawer-nav-item[data-view]').forEach(item => {
     item.addEventListener('click', () => {
-      const tool = item.dataset.tool;
+      closeToolSwitcherMenu();
       const view = item.dataset.view;
-      if (tool) {
-        switchToolTab(tool, true);
-      } else if (view) {
-        switchMainView(view, true);
-      }
+      if (view) switchMainView(view, true);
     });
   });
 
-  // Sync theme to iframes as soon as they finish loading
+  // Sync theme, language, and queued handoffs to iframes as soon as they finish loading
   document.querySelectorAll('.tool-iframe').forEach(iframe => {
     iframe.addEventListener('load', () => {
+      const toolId = iframe.id.replace('iframe-', '');
+      const src = iframe.getAttribute('src') || '';
+      if (src && src !== 'about:blank') {
+        loadedToolIframes.add(toolId);
+      }
       try {
         if (iframe.contentWindow) {
           iframe.contentWindow.postMessage({ type: 'theme-change', theme: currentThemeState }, '*');
+          iframe.contentWindow.postMessage({ type: 'lang-change', lang: currentLangState }, '*');
         }
       } catch (e) {}
+      if (toolId === 'knitting') {
+        setTimeout(flushPendingChartHandoff, 120);
+      }
     });
   });
 
@@ -871,6 +1185,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
+    closeToolSwitcherMenu();
     closeSidebar();
     closeAboutModal();
   }

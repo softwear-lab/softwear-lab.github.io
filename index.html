@@ -26,7 +26,7 @@
 
   <!-- Shared Neo-CLI Tokens & App Stylesheet -->
   <link rel="stylesheet" href="tokens.css?v=3">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 
   <!-- KaTeX for clean math rendering in blog posts -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
@@ -38,7 +38,7 @@
   <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
 
   <!-- Main JavaScript -->
-  <script src="script.js?v=8" defer></script>
+  <script src="script.js?v=10" defer></script>
 
   <!-- Umami Analytics -->
   <script defer src="https://cloud.umami.is/script.js" data-website-id="26bbc811-1931-4583-ba8a-31b474a0b76c" data-domains="softwear-lab.github.io"></script>
@@ -60,36 +60,31 @@
 
       <!-- Primary Single-Row Navigation -->
       <nav class="primary-nav" aria-label="Primary navigation">
-        <div class="nav-tool-item active" data-tool-item="knitting">
-          <button type="button" class="nav-tab active" id="tab-knitting" data-view="studio" data-tool="knitting" data-umami-event="switch-tool-tab" data-umami-event-tool="knitting">
-            <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-            <span>Chart Generator</span>
+        <div class="nav-tool-switcher active" id="nav-tool-switcher">
+          <button type="button" class="nav-tab active" id="tool-switcher-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="tool-switcher-menu">
+            <span class="active-tool-icon" id="active-tool-icon">
+              <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            </span>
+            <span id="active-tool-name">Chart Generator</span>
+            <svg class="sl-icon sl-icon-xs switcher-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
-          <a href="https://softwear-lab.github.io/knitting-chart-generator/" target="_blank" rel="noopener noreferrer" class="nav-standalone-btn" id="standalone-knitting" title="Open Chart Generator standalone" aria-label="Open Chart Generator standalone" data-tool="knitting" data-umami-event="open-tool-external" data-umami-event-tool="knitting">
+          <a href="https://softwear-lab.github.io/knitting-chart-generator/" target="_blank" rel="noopener noreferrer" class="nav-standalone-btn" id="active-tool-standalone" title="Open standalone" aria-label="Open active tool standalone" data-umami-event="open-tool-external">
             <svg class="sl-icon sl-icon-xs" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           </a>
-        </div>
-        <div class="nav-tool-item" data-tool-item="punchcard">
-          <button type="button" class="nav-tab" id="tab-punchcard" data-view="studio" data-tool="punchcard" data-umami-event="switch-tool-tab" data-umami-event-tool="punchcard">
-            <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="9" cy="9" r="1.25"/><circle cx="15" cy="9" r="1.25"/><circle cx="9" cy="15" r="1.25"/><circle cx="15" cy="15" r="1.25"/></svg>
-            <span>Punchcard Scanner</span>
-          </button>
-          <a href="https://softwear-lab.github.io/punchcard-scanner/" target="_blank" rel="noopener noreferrer" class="nav-standalone-btn" id="standalone-punchcard" title="Open Punchcard Scanner standalone" aria-label="Open Punchcard Scanner standalone" data-tool="punchcard" data-umami-event="open-tool-external" data-umami-event-tool="punchcard">
-            <svg class="sl-icon sl-icon-xs" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </a>
+          <div class="tool-switcher-menu hidden" id="tool-switcher-menu" role="menu" aria-label="Softwear Lab tools"></div>
         </div>
         <span class="nav-divider" aria-hidden="true"></span>
         <button type="button" class="nav-tab" id="nav-item-blog" data-view="blog" data-umami-event="switch-view" data-umami-event-view="blog">
           <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>Blog</span>
+          <span data-i18n="nav_blog">Blog</span>
         </button>
         <button type="button" class="nav-tab" id="nav-item-resources" data-view="resources" data-umami-event="switch-view" data-umami-event-view="resources">
           <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          <span>Resources</span>
+          <span data-i18n="nav_resources">Resources</span>
         </button>
       </nav>
 
-      <!-- Utility Controls (Social, About, Theme) -->
+      <!-- Utility Controls (Social, About, Language, Theme) -->
       <div class="header-right">
         <a href="https://github.com/softwear-lab" target="_blank" rel="noopener noreferrer" class="icon-btn desktop-only-flex" title="GitHub" aria-label="GitHub" data-umami-event="outbound-link" data-umami-event-destination="github">
           <svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
@@ -97,7 +92,10 @@
         <a href="https://instagram.com/softwear.lab" target="_blank" rel="noopener noreferrer" class="icon-btn desktop-only-flex" title="Instagram" aria-label="Instagram" data-umami-event="outbound-link" data-umami-event-destination="instagram">
           <svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
         </a>
-        <button type="button" class="nav-about-btn" id="nav-about-btn" data-umami-event="open-about-modal">About</button>
+        <button type="button" class="nav-about-btn" id="nav-about-btn" data-i18n="nav_about" data-umami-event="open-about-modal">About</button>
+        <button type="button" class="lang-toggle-btn" id="lang-toggle-btn" title="Switch language (EN / PL)" aria-label="Switch language">
+          <span id="lang-toggle-label">EN</span>
+        </button>
         <button type="button" class="icon-btn theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch to Light Theme" title="Switch to Light Theme" data-umami-event="toggle-theme">
           <svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
@@ -105,40 +103,21 @@
     </div>
   </header>
 
-  <!-- Mobile Navigation Drawer Backdrop & Drawer (<768px only) -->
+  <!-- Mobile Navigation Drawer Backdrop & Drawer (<860px only) -->
   <div class="mobile-drawer-backdrop" id="sidebar-backdrop"></div>
   <aside class="mobile-drawer" id="sidebar" aria-label="Mobile navigation">
     <div class="mobile-drawer-top">
-      <div class="drawer-section-label">Tools</div>
-      <nav class="drawer-nav">
-        <div class="drawer-tool-row">
-          <button type="button" class="drawer-nav-item active" data-view="studio" data-tool="knitting" data-umami-event="switch-tool-tab" data-umami-event-tool="knitting">
-            <svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-            <span>Chart Generator</span>
-          </button>
-          <a href="https://softwear-lab.github.io/knitting-chart-generator/" target="_blank" rel="noopener noreferrer" class="drawer-standalone-btn" data-tool="knitting" title="Open standalone" aria-label="Open Chart Generator standalone">
-            <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </a>
-        </div>
-        <div class="drawer-tool-row">
-          <button type="button" class="drawer-nav-item" data-view="studio" data-tool="punchcard" data-umami-event="switch-tool-tab" data-umami-event-tool="punchcard">
-            <svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="9" cy="9" r="1.25"/><circle cx="15" cy="9" r="1.25"/><circle cx="9" cy="15" r="1.25"/><circle cx="15" cy="15" r="1.25"/></svg>
-            <span>Punchcard Scanner</span>
-          </button>
-          <a href="https://softwear-lab.github.io/punchcard-scanner/" target="_blank" rel="noopener noreferrer" class="drawer-standalone-btn" data-tool="punchcard" title="Open standalone" aria-label="Open Punchcard Scanner standalone">
-            <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </a>
-        </div>
-      </nav>
-      <div class="drawer-section-label drawer-section-spaced">Reading</div>
+      <div class="drawer-section-label" data-i18n="drawer_tools">Tools</div>
+      <nav class="drawer-nav" id="drawer-tools-nav"></nav>
+      <div class="drawer-section-label drawer-section-spaced" data-i18n="drawer_reading">Reading</div>
       <nav class="drawer-nav">
         <button type="button" class="drawer-nav-item" data-view="blog" data-umami-event="switch-view" data-umami-event-view="blog">
           <svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>Blog</span>
+          <span data-i18n="nav_blog">Blog</span>
         </button>
         <button type="button" class="drawer-nav-item" data-view="resources" data-umami-event="switch-view" data-umami-event-view="resources">
           <svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          <span>Resources</span>
+          <span data-i18n="nav_resources">Resources</span>
         </button>
       </nav>
     </div>
@@ -177,6 +156,8 @@
         <div class="workspace-viewport">
           <iframe id="iframe-knitting" class="tool-iframe active" src="about:blank" title="Knitting Chart Generator" allow="accelerometer *; gyroscope *; magnetometer *; camera *; microphone *; autoplay *; clipboard-write *; fullscreen *"></iframe>
           <iframe id="iframe-punchcard" class="tool-iframe" src="about:blank" title="Punchcard Scanner" allow="accelerometer *; gyroscope *; magnetometer *; camera *; microphone *; autoplay *; clipboard-write *; fullscreen *"></iframe>
+          <iframe id="iframe-alphabet" class="tool-iframe" src="about:blank" title="Bitmap Alphabet Chart" allow="clipboard-write *; fullscreen *"></iframe>
+          <iframe id="iframe-shaping" class="tool-iframe" src="about:blank" title="Garment Shaping Calculator" allow="clipboard-write *; fullscreen *"></iframe>
         </div>
       </div>
     </section>
@@ -190,14 +171,14 @@
         <div class="blog-nav-bar" id="blog-nav-bar">
           <div class="blog-nav-heading">
             <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span>Articles</span>
+            <span data-i18n="blog_articles">Articles</span>
           </div>
           <div class="blog-posts-pills" id="blog-posts-pills"></div>
         </div>
 
         <div id="blog-article-viewport">
           <div class="view-loading" id="blog-loading">
-            <span class="spinner-inline"></span> Loading articles...
+            <span class="spinner-inline"></span> <span data-i18n="blog_loading">Loading articles...</span>
           </div>
         </div>
 
@@ -221,17 +202,17 @@
         <header class="resources-header">
           <div class="section-badge">
             <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            Curated Directory
+            <span data-i18n="resources_badge">Curated Directory</span>
           </div>
-          <h1 class="resources-title">Useful <span class="accent-text">Resources</span></h1>
-          <p class="resources-subtitle">
+          <h1 class="resources-title" data-i18n-html="resources_title">Useful <span class="accent-text">Resources</span></h1>
+          <p class="resources-subtitle" data-i18n="resources_subtitle">
             A hand-picked collection of tools, documentation, open hardware projects, and research papers at the crossroads of textile craft and computer science.
           </p>
         </header>
 
         <div class="resources-grid" id="resources-grid">
           <div class="view-loading" id="resources-loading">
-            <span class="spinner-inline"></span> Loading curated resources...
+            <span class="spinner-inline"></span> <span data-i18n="resources_loading">Loading curated resources...</span>
           </div>
         </div>
 
@@ -264,20 +245,20 @@
         </div>
 
         <div class="dialog-info">
-          <h2 class="dialog-title">Connecting the worlds of <span class="accent-text">textiles</span> and <span class="accent-text">code</span>.</h2>
-          <p class="dialog-description">
+          <h2 class="dialog-title" data-i18n-html="about_title">Connecting the worlds of <span class="accent-text">textiles</span> and <span class="accent-text">code</span>.</h2>
+          <p class="dialog-description" data-i18n="about_desc">
             Hi, I'm Anna. I design and build open-source utilities at the intersection of knitting, craft, and digital fabrication. By turning logic into stitches and hardware scans into design data, I create tools to help makers bridge the tactile and the technical.
           </p>
           <div class="dialog-actions">
             <a href="https://github.com/softwear-lab" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-umami-event="outbound-link" data-umami-event-destination="github" data-umami-event-source="about-modal">
               <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-              Visit GitHub
+              <span data-i18n="about_github">Visit GitHub</span>
             </a>
             <a href="https://instagram.com/softwear.lab" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-umami-event="outbound-link" data-umami-event-destination="instagram" data-umami-event-source="about-modal">
               <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
               Instagram
             </a>
-            <button type="button" class="btn btn-secondary" onclick="closeAboutModal()">
+            <button type="button" class="btn btn-secondary" onclick="closeAboutModal()" data-i18n="about_close">
               Close
             </button>
           </div>
