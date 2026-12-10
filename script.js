@@ -879,8 +879,25 @@ function flushPendingChartHandoff() {
       cols: payload.cols || null,
       rows: payload.rows || null,
       preferOriginal: Boolean(payload.preferOriginal)
-    }, '*');
+    }, getIframeTargetOrigin(iframe));
   } catch (e) {}
+}
+
+function getIframeTargetOrigin(iframe) {
+  try {
+    const src = iframe && iframe.getAttribute('src');
+    if (!src || src === 'about:blank') return window.location.origin;
+    const origin = new URL(src, window.location.href).origin;
+    return origin === 'null' ? '*' : origin;
+  } catch (e) {
+    return window.location.origin;
+  }
+}
+
+function isTrustedMessageOrigin(origin) {
+  if (origin === window.location.origin || origin === 'https://softwear-lab.github.io') return true;
+  if (window.location.protocol === 'file:' && origin === 'null') return true;
+  return /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin);
 }
 
 function handleOpenInChartGenerator(payload) {
@@ -964,7 +981,7 @@ function broadcastToIframes(message) {
   document.querySelectorAll('.tool-iframe').forEach(iframe => {
     try {
       if (iframe.contentWindow) {
-        iframe.contentWindow.postMessage(message, '*');
+        iframe.contentWindow.postMessage(message, getIframeTargetOrigin(iframe));
       }
     } catch (e) {}
   });
@@ -1088,6 +1105,7 @@ initLanguage();
 
 // Receive theme sync, language sync, and cross-tool handoff messages from embedded tools
 window.addEventListener('message', (event) => {
+  if (!isTrustedMessageOrigin(event.origin)) return;
   if (!event.data || typeof event.data !== 'object') return;
   if (event.data.type === 'theme-change' &&
       (event.data.theme === 'light' || event.data.theme === 'dark')) {
@@ -1205,8 +1223,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       try {
         if (iframe.contentWindow) {
-          iframe.contentWindow.postMessage({ type: 'theme-change', theme: currentThemeState }, '*');
-          iframe.contentWindow.postMessage({ type: 'lang-change', lang: currentLangState }, '*');
+          const targetOrigin = getIframeTargetOrigin(iframe);
+          iframe.contentWindow.postMessage({ type: 'theme-change', theme: currentThemeState }, targetOrigin);
+          iframe.contentWindow.postMessage({ type: 'lang-change', lang: currentLangState }, targetOrigin);
         }
       } catch (e) {}
       if (toolId === 'knitting') {
