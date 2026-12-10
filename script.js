@@ -550,7 +550,7 @@ function renderBlogPost(post) {
         </div>
         <h1 class="article-title">${post.title || 'Untitled Article'}</h1>
         <div class="article-author-row">
-          <img src="${post.avatar}" alt="${post.author} avatar" class="author-avatar">
+          <img src="${post.avatar}" alt="${post.author} avatar" class="author-avatar" width="40" height="40" loading="lazy" decoding="async">
           <div class="author-info">
             <span class="author-name">${post.author}</span>
             <span class="author-date">${post.date}</span>
