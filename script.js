@@ -425,22 +425,55 @@ function parseFrontmatter(mdText) {
   return { meta, content };
 }
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeUrl(url, fallback = '#') {
+  try {
+    const parsed = new URL(String(url ?? ''), window.location.href);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+  } catch (e) {}
+  return fallback;
+}
+
+function sanitizeRenderedHtml(html) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  tpl.content.querySelectorAll('script, iframe, object, embed, style').forEach(el => el.remove());
+  tpl.content.querySelectorAll('*').forEach(el => {
+    Array.from(el.attributes).forEach(attr => {
+      const name = attr.name.toLowerCase();
+      const val = attr.value.trim().toLowerCase();
+      if (name.startsWith('on') || ((name === 'href' || name === 'src') && (val.startsWith('javascript:') || val.startsWith('data:text/html')))) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+  return tpl.innerHTML;
+}
+
 function parseMarkdown(content) {
   if (window.marked && typeof window.marked.parse === 'function') {
-    return window.marked.parse(content);
+    return sanitizeRenderedHtml(window.marked.parse(content));
   }
-  const html = content
+  const html = escapeHtml(content)
     .replace(/^### (.*$)/gim, '<h3>$1</h3>')
     .replace(/^## (.*$)/gim, '<h2>$1</h2>')
     .replace(/^# (.*$)/gim, '<h1>$1</h1>')
-    .replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>')
     .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
     .replace(/\*(.*?)\*/gim, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
     .replace(/```[\w]*([\s\S]*?)```/gim, '<pre><code>$1</code></pre>')
     .replace(/`([^`]+)`/gim, '<code>$1</code>')
     .replace(/\n\n+/g, '</p><p>');
-  return `<p>${html}</p>`;
+  return sanitizeRenderedHtml(`<p>${html}</p>`);
 }
 
 function renderMathInContainer(el) {
@@ -523,13 +556,16 @@ function renderBlogPills() {
     return `
       <button type="button"
               class="blog-pill ${isActive ? 'active' : ''}"
-              data-slug="${post.slug}"
-              onclick="loadBlogEntry('${post.slug}', true)">
+              data-slug="${escapeHtml(post.slug)}">
         ${mapFrontmatterIcon(post.badgeIcon)}
-        <span>${post.title}</span>
+        <span>${escapeHtml(post.title)}</span>
       </button>
     `;
   }).join('');
+
+  container.querySelectorAll('.blog-pill').forEach(btn => {
+    btn.addEventListener('click', () => loadBlogEntry(btn.dataset.slug, true));
+  });
 }
 
 function renderBlogPost(post) {
@@ -538,22 +574,23 @@ function renderBlogPost(post) {
 
   const bodyHtml = parseMarkdown(post.content);
   const tagsHtml = (Array.isArray(post.tags) ? post.tags : [])
-    .map(t => `<span class="tag-pill">#${t.replace(/^#/, '')}</span>`).join('');
+    .map(t => `<span class="tag-pill">#${escapeHtml(String(t).replace(/^#/, ''))}</span>`).join('');
   const badgeIconSvg = mapFrontmatterIcon(post.badgeIcon);
+  const safeAvatar = escapeHtml(sanitizeUrl(post.avatar, 'https://avatars.githubusercontent.com/u/5852683?v=4'));
 
   viewport.innerHTML = `
     <article class="blog-article">
       <header class="article-header">
         <div class="article-meta-tags">
-          <span class="article-badge">${badgeIconSvg} ${post.badge || 'Article'}</span>
-          ${post.readingTime ? `<span class="article-reading-time">${SVG_ICONS.clock} ${post.readingTime}</span>` : ''}
+          <span class="article-badge">${badgeIconSvg} ${escapeHtml(post.badge || 'Article')}</span>
+          ${post.readingTime ? `<span class="article-reading-time">${SVG_ICONS.clock} ${escapeHtml(post.readingTime)}</span>` : ''}
         </div>
-        <h1 class="article-title">${post.title || 'Untitled Article'}</h1>
+        <h1 class="article-title">${escapeHtml(post.title || 'Untitled Article')}</h1>
         <div class="article-author-row">
-          <img src="${post.avatar}" alt="${post.author} avatar" class="author-avatar" width="40" height="40" loading="lazy" decoding="async">
+          <img src="${safeAvatar}" alt="${escapeHtml(post.author)} avatar" class="author-avatar" width="40" height="40" loading="lazy" decoding="async">
           <div class="author-info">
-            <span class="author-name">${post.author}</span>
-            <span class="author-date">${post.date}</span>
+            <span class="author-name">${escapeHtml(post.author)}</span>
+            <span class="author-date">${escapeHtml(post.date)}</span>
           </div>
         </div>
       </header>
@@ -567,8 +604,8 @@ function renderBlogPost(post) {
             <h3>Try this tool in the studio</h3>
             <p>Launch the interactive workspace directly without leaving this page.</p>
           </div>
-          <button type="button" class="btn btn-primary" onclick="switchMainView('studio'); switchToolTab('${post.ctaTool}', true);">
-            ${badgeIconSvg} ${post.ctaText}
+          <button type="button" class="btn btn-primary blog-cta-btn" data-cta-tool="${escapeHtml(post.ctaTool)}">
+            ${badgeIconSvg} ${escapeHtml(post.ctaText)}
           </button>
         </div>
 
@@ -578,6 +615,11 @@ function renderBlogPost(post) {
       </div>
     </article>
   `;
+
+  const ctaBtn = viewport.querySelector('.blog-cta-btn');
+  if (ctaBtn) {
+    ctaBtn.addEventListener('click', () => { switchMainView('studio'); switchToolTab(ctaBtn.dataset.ctaTool, true); });
+  }
 
   renderMathInContainer(viewport);
 }
@@ -691,13 +733,14 @@ function renderResources(categories) {
   container.innerHTML = categories.map(cat => {
     const itemsHtml = cat.items.map(item => {
       const eventName = item.event || item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      const safeUrl = escapeHtml(sanitizeUrl(item.url));
       return `
         <li class="resource-item">
-          <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="resource-link" data-umami-event="outbound-resource" data-umami-event-resource="${eventName}">
+          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="resource-link" data-umami-event="outbound-resource" data-umami-event-resource="${escapeHtml(eventName)}">
             <div class="resource-info">
-              <span class="resource-name">${item.name} ${SVG_ICONS.external}</span>
-              <p class="resource-desc">${item.desc}</p>
-              <span class="resource-tag">${item.tag}</span>
+              <span class="resource-name">${escapeHtml(item.name)} ${SVG_ICONS.external}</span>
+              <p class="resource-desc">${escapeHtml(item.desc)}</p>
+              <span class="resource-tag">${escapeHtml(item.tag)}</span>
             </div>
           </a>
         </li>
@@ -709,8 +752,8 @@ function renderResources(categories) {
         <div class="category-header">
           <span class="category-icon">${mapFrontmatterIcon(cat.icon)}</span>
           <div>
-            <h2 class="category-title">${cat.title}</h2>
-            <p class="category-desc">${cat.description}</p>
+            <h2 class="category-title">${escapeHtml(cat.title)}</h2>
+            <p class="category-desc">${escapeHtml(cat.description)}</p>
           </div>
         </div>
         <ul class="resource-list">
