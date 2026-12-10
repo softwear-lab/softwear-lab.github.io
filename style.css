@@ -411,12 +411,14 @@ body {
   flex-direction: column;
   justify-content: space-between;
   transform: translateX(-100%);
-  transition: transform var(--sl-transition-slow);
+  visibility: hidden;
+  transition: transform var(--sl-transition-slow), visibility var(--sl-transition-slow);
   box-shadow: var(--sl-shadow-lg);
 }
 
 .mobile-drawer.open {
   transform: translateX(0);
+  visibility: visible;
 }
 
 .mobile-drawer-top {
@@ -634,6 +636,18 @@ body {
 /* ==========================================================================
    Shared Buttons, Badges & Loading
    ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .accent-text {
   color: var(--sl-accent);
 }

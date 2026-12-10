@@ -6,6 +6,12 @@
   <title>Softwear Lab | Craft &amp; Code</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <meta name="description" content="Personal portfolio and interactive tools by Anna (Softwear Lab). Bridging the gap between textile crafts and software engineering.">
+  <link rel="canonical" href="https://softwear-lab.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Softwear Lab | Craft &amp; Code">
+  <meta property="og:description" content="Personal portfolio and interactive tools by Anna (Softwear Lab). Bridging the gap between textile crafts and software engineering.">
+  <meta property="og:url" content="https://softwear-lab.github.io/">
+  <meta name="twitter:card" content="summary">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,13 +35,16 @@
   <link rel="stylesheet" href="style.css?v=9">
 
   <!-- KaTeX for clean math rendering in blog posts -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" media="print" onload="this.media='all'" crossorigin="anonymous">
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  </noscript>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 
   <!-- Marked.js & js-yaml for Markdown + Frontmatter parsing -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <!-- Main JavaScript -->
   <script src="script.js?v=10" defer></script>
@@ -124,7 +133,7 @@
 
     <div class="mobile-drawer-footer">
       <div class="drawer-profile">
-        <img src="https://avatars.githubusercontent.com/u/5852683?v=4" alt="Anna avatar" class="drawer-avatar">
+        <img src="https://avatars.githubusercontent.com/u/5852683?v=4" alt="Anna avatar" class="drawer-avatar" width="34" height="34" loading="lazy" decoding="async">
         <div class="drawer-profile-meta">
           <span class="drawer-profile-name">Anna</span>
           <span class="drawer-profile-sub">Craft &amp; Code</span>
@@ -151,13 +160,14 @@
     <!-- VIEW 1: TOOL STUDIO (Full-width seamless workspace)                -->
     <!-- ================================================================= -->
     <section id="view-studio" class="content-view active">
+      <h1 class="sr-only">Softwear Lab Interactive Textile &amp; Knitting Studio</h1>
       <div class="workspace-stage" id="workspace-stage">
         <!-- Seamless Full-Height Iframe Viewport -->
         <div class="workspace-viewport">
-          <iframe id="iframe-knitting" class="tool-iframe active" src="about:blank" title="Knitting Chart Generator" allow="accelerometer *; gyroscope *; magnetometer *; camera *; microphone *; autoplay *; clipboard-write *; fullscreen *"></iframe>
-          <iframe id="iframe-punchcard" class="tool-iframe" src="about:blank" title="Punchcard Scanner" allow="accelerometer *; gyroscope *; magnetometer *; camera *; microphone *; autoplay *; clipboard-write *; fullscreen *"></iframe>
-          <iframe id="iframe-alphabet" class="tool-iframe" src="about:blank" title="Bitmap Alphabet Chart" allow="clipboard-write *; fullscreen *"></iframe>
-          <iframe id="iframe-shaping" class="tool-iframe" src="about:blank" title="Garment Shaping Calculator" allow="clipboard-write *; fullscreen *"></iframe>
+          <iframe id="iframe-knitting" class="tool-iframe active" src="about:blank" title="Knitting Chart Generator" allow="clipboard-write 'self'; fullscreen 'self'"></iframe>
+          <iframe id="iframe-punchcard" class="tool-iframe" src="about:blank" title="Punchcard Scanner" allow="camera 'self'; clipboard-write 'self'; fullscreen 'self'"></iframe>
+          <iframe id="iframe-alphabet" class="tool-iframe" src="about:blank" title="Bitmap Alphabet Chart" allow="clipboard-write 'self'; fullscreen 'self'"></iframe>
+          <iframe id="iframe-shaping" class="tool-iframe" src="about:blank" title="Garment Shaping Calculator" allow="clipboard-write 'self'; fullscreen 'self'"></iframe>
         </div>
       </div>
     </section>
@@ -230,22 +240,22 @@
   </main>
 
   <!-- About Modal Dialog -->
-  <dialog id="about-dialog" class="sl-dialog about-dialog">
+  <dialog id="about-dialog" class="sl-dialog about-dialog" aria-labelledby="about-dialog-title">
     <div class="dialog-content">
-      <button type="button" class="dialog-close-btn" onclick="closeAboutModal()" aria-label="Close About dialog">
+      <button type="button" class="dialog-close-btn" id="about-close-icon-btn" aria-label="Close About dialog">
         <svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
 
       <div class="dialog-hero">
         <div class="dialog-visual">
           <div class="profile-frame">
-            <img src="https://avatars.githubusercontent.com/u/5852683?v=4" alt="Anna - Softwear Lab avatar" class="profile-img">
+            <img src="https://avatars.githubusercontent.com/u/5852683?v=4" alt="Anna - Softwear Lab avatar" class="profile-img" width="160" height="160" loading="lazy" decoding="async">
             <span class="profile-status-badge">Craft &amp; Code</span>
           </div>
         </div>
 
         <div class="dialog-info">
-          <h2 class="dialog-title" data-i18n-html="about_title">Connecting the worlds of <span class="accent-text">textiles</span> and <span class="accent-text">code</span>.</h2>
+          <h2 class="dialog-title" id="about-dialog-title" data-i18n-html="about_title">Connecting the worlds of <span class="accent-text">textiles</span> and <span class="accent-text">code</span>.</h2>
           <p class="dialog-description" data-i18n="about_desc">
             Hi, I'm Anna. I design and build open-source utilities at the intersection of knitting, craft, and digital fabrication. By turning logic into stitches and hardware scans into design data, I create tools to help makers bridge the tactile and the technical.
           </p>
@@ -258,7 +268,7 @@
               <svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
               Instagram
             </a>
-            <button type="button" class="btn btn-secondary" onclick="closeAboutModal()" data-i18n="about_close">
+            <button type="button" class="btn btn-secondary" id="about-close-btn" data-i18n="about_close">
               Close
             </button>
           </div>
