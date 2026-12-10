@@ -411,12 +411,14 @@ body {
   flex-direction: column;
   justify-content: space-between;
   transform: translateX(-100%);
-  transition: transform var(--sl-transition-slow);
+  visibility: hidden;
+  transition: transform var(--sl-transition-slow), visibility var(--sl-transition-slow);
   box-shadow: var(--sl-shadow-lg);
 }
 
 .mobile-drawer.open {
   transform: translateX(0);
+  visibility: visible;
 }
 
 .mobile-drawer-top {

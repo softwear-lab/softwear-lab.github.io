@@ -233,7 +233,7 @@
   </main>
 
   <!-- About Modal Dialog -->
-  <dialog id="about-dialog" class="sl-dialog about-dialog">
+  <dialog id="about-dialog" class="sl-dialog about-dialog" aria-labelledby="about-dialog-title">
     <div class="dialog-content">
       <button type="button" class="dialog-close-btn" onclick="closeAboutModal()" aria-label="Close About dialog">
         <svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -248,7 +248,7 @@
         </div>
 
         <div class="dialog-info">
-          <h2 class="dialog-title" data-i18n-html="about_title">Connecting the worlds of <span class="accent-text">textiles</span> and <span class="accent-text">code</span>.</h2>
+          <h2 class="dialog-title" id="about-dialog-title" data-i18n-html="about_title">Connecting the worlds of <span class="accent-text">textiles</span> and <span class="accent-text">code</span>.</h2>
           <p class="dialog-description" data-i18n="about_desc">
             Hi, I'm Anna. I design and build open-source utilities at the intersection of knitting, craft, and digital fabrication. By turning logic into stitches and hardware scans into design data, I create tools to help makers bridge the tactile and the technical.
           </p>
