@@ -1132,6 +1132,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const aboutBtn = document.getElementById('nav-about-btn');
   if (aboutBtn) aboutBtn.addEventListener('click', openAboutModal);
 
+  const aboutCloseIconBtn = document.getElementById('about-close-icon-btn');
+  if (aboutCloseIconBtn) aboutCloseIconBtn.addEventListener('click', closeAboutModal);
+
+  const aboutCloseBtn = document.getElementById('about-close-btn');
+  if (aboutCloseBtn) aboutCloseBtn.addEventListener('click', closeAboutModal);
+
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', toggleSidebar);
 
