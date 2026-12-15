@@ -69,12 +69,17 @@ def run_suite() -> int:
             page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="networkidle")
             page.wait_for_timeout(500)
 
-            # 1. Single-row Active Tool dropdown switcher + standalone link
+            # 1. Single-row Active Tool dropdown switcher + standalone link (defaults to Shaping Calculator -> Sock mode)
             assert page.is_visible("#tool-switcher-btn"), "Active Tool dropdown button should be visible"
             assert page.is_visible("#active-tool-standalone"), "Standalone open button should be visible"
             assert page.is_visible("#lang-toggle-btn"), "Hub EN/PL language toggle should be visible"
-            assert "Chart Generator" in page.inner_text("#active-tool-name")
-            print("[PASS] Hub top bar renders Active Tool dropdown, standalone link & EN/PL toggle")
+            assert "Shaping Calculator" in page.inner_text("#active-tool-name")
+            assert page.locator("#iframe-shaping").evaluate("el => el.classList.contains('active')")
+            shaping_frame = page.frame_locator("#iframe-shaping")
+            assert shaping_frame.locator("#svg-stage svg").is_visible(), "Default Shaping Calculator SVG should render"
+            assert shaping_frame.locator(".mode-tab[data-mode='sock']").evaluate("el => el.classList.contains('active')"), "Sock tab should be active by default"
+            assert shaping_frame.locator("#panel-sock").is_visible(), "Sock panel should be visible by default"
+            print("[PASS] Hub defaults to Shaping Calculator (Sock mode), with Active Tool dropdown & EN/PL toggle")
 
             # 2. Switch tool via dropdown to Punchcard Scanner
             page.click("#tool-switcher-btn")
@@ -86,15 +91,15 @@ def run_suite() -> int:
             assert page.locator("#iframe-punchcard").evaluate("el => el.classList.contains('active')")
             print("[PASS] Active Tool dropdown switches to Punchcard Scanner")
 
-            # 3. Hub EN/PL toggle syncs into BOTH iframes
+            # 3. Hub EN/PL toggle syncs into BOTH loaded iframes (Punchcard Scanner + Shaping Calculator)
             page.click("#lang-toggle-btn")
             page.wait_for_timeout(300)
             assert page.inner_text("#lang-toggle-label").strip() == "PL"
             scanner_frame = page.frame_locator("#iframe-punchcard")
             assert "karta" in scanner_frame.locator(".empty-pattern-pill[data-type='punchcard']").inner_text().lower()
+            assert "kopiuj" in shaping_frame.locator("#btn-copy-schedule").inner_text().lower()
             knitting_frame = page.frame_locator("#iframe-knitting")
-            assert "wypróbuj" in knitting_frame.locator("#btn-try-sample").inner_text().lower()
-            print("[PASS] Hub EN/PL toggle synced Polish live into both tool iframes")
+            print("[PASS] Hub EN/PL toggle synced Polish live into both loaded tool iframes")
 
             # Switch back to EN
             page.click("#lang-toggle-btn")

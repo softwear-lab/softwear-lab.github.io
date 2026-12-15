@@ -38,7 +38,7 @@ function mapFrontmatterIcon(iconName) {
 }
 
 // 1. State tracking & tool metadata mapping
-let activeToolId = 'knitting';
+let activeToolId = 'shaping';
 let activeViewId = 'studio';
 let currentLangState = 'en';
 let pendingChartHandoff = null;
@@ -136,8 +136,8 @@ const toolCatalog = {
     tag: 'Calculator',
     iconKey: 'ruler',
     desc: 'Convert swatch gauge and garment measurements into Brother KH-930 / KR-850 needle counts and checkable row-by-row shaping schedules for tapers, sloped shoulders, curved armholes, and simple flat socks.',
-    url: 'https://softwear-lab.github.io/garment-shaping-calc/',
-    localPath: '../garment-shaping-calc/index.html',
+    url: 'https://softwear-lab.github.io/garment-shaping-calc/?mode=sock',
+    localPath: '../garment-shaping-calc/index.html?mode=sock',
     displayUrl: 'softwear-lab.github.io/garment-shaping-calc/'
   }
 };
@@ -236,7 +236,7 @@ function getToolShortDesc(info) {
 
 function syncNavActiveState() {
   const isStudio = activeViewId === 'studio';
-  const activeInfo = toolCatalog[activeToolId] || toolCatalog.knitting;
+  const activeInfo = toolCatalog[activeToolId] || toolCatalog.shaping;
 
   const switcher = document.getElementById('nav-tool-switcher');
   const switcherBtn = document.getElementById('tool-switcher-btn');
@@ -300,7 +300,7 @@ function switchMainView(viewId, isUserAction = false) {
   syncNavActiveState();
 
   if (viewId === 'studio') {
-    switchToolTab(activeToolId || 'knitting', false);
+    switchToolTab(activeToolId || 'shaping', false);
   } else {
     if (!(viewId === 'blog' && window.location.hash.startsWith('#blog/'))) {
       updateUrlHash(viewId);
@@ -1136,7 +1136,7 @@ function applyRouteFromHash(hashStr) {
   } else if (fullHash === 'blog' || fullHash === 'resources' || fullHash === 'studio') {
     switchMainView(fullHash, false);
   } else {
-    switchToolTab(activeToolId || 'knitting', false);
+    switchToolTab(activeToolId || 'shaping', false);
   }
 }
 
