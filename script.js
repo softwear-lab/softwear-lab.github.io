@@ -20,7 +20,8 @@ const SVG_ICONS = {
   studio: '<svg class="sl-icon sl-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
   alert: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
   type: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
-  ruler: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>'
+  ruler: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>',
+  swatches: '<svg class="sl-icon sl-icon-md" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>'
 };
 
 function mapFrontmatterIcon(iconName) {
@@ -139,6 +140,19 @@ const toolCatalog = {
     url: 'https://softwear-lab.github.io/garment-shaping-calc/?mode=sock',
     localPath: '../garment-shaping-calc/index.html?mode=sock',
     displayUrl: 'softwear-lab.github.io/garment-shaping-calc/'
+  },
+  stitches: {
+    id: 'stitches',
+    name: 'Stitch Library',
+    namePl: 'Biblioteka ściegów',
+    shortDesc: '14 KH-930 + KR-850 stitch recipes, SVG swatches, diagrams & 1-bit charts',
+    shortDescPl: '14 ściegów KH-930 + KR-850: próbki SVG, schematy płyt i pliki 1-bit PNG',
+    tag: 'Reference',
+    iconKey: 'swatches',
+    desc: 'Interactive Brother KH-930 + KR-850 stitch-structure showcase with SVG example squares, technical needle-bed diagrams, carriage settings, and downloadable 1-bit KH-930 charts.',
+    url: 'https://softwear-lab.github.io/stitch-library/',
+    localPath: '../stitch-library/index.html',
+    displayUrl: 'softwear-lab.github.io/stitch-library/'
   }
 };
 
