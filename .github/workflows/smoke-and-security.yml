@@ -17,41 +17,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout hub repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: softwear-lab.github.io
           persist-credentials: false
 
       - name: Checkout knitting-chart-generator
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: softwear-lab/knitting-chart-generator
           path: knitting-chart-generator
           persist-credentials: false
 
       - name: Checkout punchcard-scanner
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: softwear-lab/punchcard-scanner
           path: punchcard-scanner
           persist-credentials: false
 
       - name: Checkout garment-shaping-calc
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: softwear-lab/garment-shaping-calc
           path: garment-shaping-calc
           persist-credentials: false
 
       - name: Checkout bitmap-alphabet-chart
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: softwear-lab/bitmap-alphabet-chart
           path: bitmap-alphabet-chart
           persist-credentials: false
 
       - name: Checkout stitch-library
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: softwear-lab/stitch-library
           path: stitch-library
