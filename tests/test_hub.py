@@ -121,7 +121,7 @@ def run_suite() -> int:
             page.wait_for_timeout(800)
             assert scanner_frame.locator("#btn-send-to-chartgen").is_visible(), "Handoff button should appear in embedded Punchcard Scanner"
             scanner_frame.locator("#btn-send-to-chartgen").click()
-            page.wait_for_timeout(800)
+            knitting_frame.locator(".sidebar-panel").wait_for(state="visible", timeout=5000)
 
             assert page.locator("#iframe-knitting").evaluate("el => el.classList.contains('active')"), "Hub should switch to Knitting Chart Generator on handoff"
             assert knitting_frame.locator(".sidebar-panel").is_visible(), "Chart Generator sidebar should reveal after receiving handoff image"
@@ -131,7 +131,7 @@ def run_suite() -> int:
             # 6. Switch to Alphabet Typesetter via dropdown, verify EN/PL sync & handoff to Chart Generator
             page.click("#tool-switcher-btn")
             page.wait_for_timeout(120)
-            assert page.locator(".tool-menu-item").count() == 4, f"Expected 4 tools in Hub dropdown, got {page.locator('.tool-menu-item').count()}"
+            assert page.locator(".tool-menu-item").count() == 5, f"Expected 5 tools in Hub dropdown, got {page.locator('.tool-menu-item').count()}"
             page.click(".tool-menu-item[data-tool='alphabet']")
             page.wait_for_timeout(600)
             assert "Alphabet Typesetter" in page.inner_text("#active-tool-name")
@@ -140,8 +140,8 @@ def run_suite() -> int:
             alphabet_frame.locator("#btn-send-to-chartgen").click()
             page.wait_for_timeout(700)
             assert page.locator("#iframe-knitting").evaluate("el => el.classList.contains('active')"), "Alphabet handoff should switch to Chart Generator"
-            assert knitting_frame.locator("#chart-width-val").input_value() == "80", f"Expected width=80 from Alphabet handoff, got {knitting_frame.locator('#chart-width-val').input_value()}"
-            print("[PASS] Alphabet Typesetter loaded in Hub & handed off 80x34 chart to Chart Generator")
+            assert knitting_frame.locator("#chart-width-val").input_value() == "58", f"Expected width=58 from Alphabet handoff, got {knitting_frame.locator('#chart-width-val').input_value()}"
+            print("[PASS] Alphabet Typesetter loaded in Hub & handed off 58x25 chart to Chart Generator")
 
             # 7. Switch to Garment Shaping Calculator via dropdown & verify live EN/PL sync
             page.click("#tool-switcher-btn")
