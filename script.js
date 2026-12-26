@@ -461,13 +461,20 @@ function sanitizeUrl(url, fallback = '#') {
 function sanitizeRenderedHtml(html) {
   const tpl = document.createElement('template');
   tpl.innerHTML = html;
-  tpl.content.querySelectorAll('script, iframe, object, embed, style').forEach(el => el.remove());
+  tpl.content.querySelectorAll('script, iframe, object, embed, style, svg, math, form, base, meta, link').forEach(el => el.remove());
   tpl.content.querySelectorAll('*').forEach(el => {
     Array.from(el.attributes).forEach(attr => {
       const name = attr.name.toLowerCase();
-      const val = attr.value.trim().toLowerCase();
-      if (name.startsWith('on') || ((name === 'href' || name === 'src') && (val.startsWith('javascript:') || val.startsWith('data:text/html')))) {
+      const val = attr.value.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+      if (name.startsWith('on') || name === 'srcdoc') {
         el.removeAttribute(attr.name);
+        return;
+      }
+      if (name === 'href' || name === 'src' || name === 'xlink:href' || name === 'action' || name === 'formaction') {
+        if (val && !val.startsWith('#') && !val.startsWith('/') && !val.startsWith('./') && !val.startsWith('../') &&
+            !val.startsWith('https://') && !val.startsWith('http://') && !val.startsWith('mailto:')) {
+          el.removeAttribute(attr.name);
+        }
       }
     });
   });
@@ -909,9 +916,13 @@ function getIframeTargetOrigin(iframe) {
 }
 
 function isTrustedMessageOrigin(origin) {
-  if (origin === window.location.origin || origin === 'https://softwear-lab.github.io') return true;
+  if (origin === 'https://softwear-lab.github.io') return true;
+  if (window.location.origin && window.location.origin !== 'null' && origin === window.location.origin) return true;
   if (window.location.protocol === 'file:' && origin === 'null') return true;
-  return /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin);
+  const isLocal = window.location.protocol === 'file:' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1';
+  return isLocal && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin);
 }
 
 function handleOpenInChartGenerator(payload) {
