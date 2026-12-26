@@ -1,0 +1,74 @@
+name: Smoke & Security Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-and-security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout hub repo
+        uses: actions/checkout@v4
+        with:
+          path: softwear-lab.github.io
+          persist-credentials: false
+
+      - name: Checkout knitting-chart-generator
+        uses: actions/checkout@v4
+        with:
+          repository: softwear-lab/knitting-chart-generator
+          path: knitting-chart-generator
+          persist-credentials: false
+
+      - name: Checkout punchcard-scanner
+        uses: actions/checkout@v4
+        with:
+          repository: softwear-lab/punchcard-scanner
+          path: punchcard-scanner
+          persist-credentials: false
+
+      - name: Checkout garment-shaping-calc
+        uses: actions/checkout@v4
+        with:
+          repository: softwear-lab/garment-shaping-calc
+          path: garment-shaping-calc
+          persist-credentials: false
+
+      - name: Checkout bitmap-alphabet-chart
+        uses: actions/checkout@v4
+        with:
+          repository: softwear-lab/bitmap-alphabet-chart
+          path: bitmap-alphabet-chart
+          persist-credentials: false
+
+      - name: Checkout stitch-library
+        uses: actions/checkout@v4
+        with:
+          repository: softwear-lab/stitch-library
+          path: stitch-library
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip playwright pillow
+          python -m playwright install --with-deps chromium
+
+      - name: Run cross-repo security smoke tests
+        run: python softwear-lab.github.io/tests/test_security_smoke.py
+
+      - name: Run Hub integration smoke tests
+        run: python softwear-lab.github.io/tests/test_hub.py
