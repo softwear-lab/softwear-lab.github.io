@@ -40,7 +40,7 @@ function mapFrontmatterIcon(iconName) {
 
 // 1. State tracking & tool metadata mapping
 let activeToolId = 'shaping';
-let activeViewId = 'studio';
+let activeViewId = 'blog';
 let currentLangState = 'en';
 let pendingChartHandoff = null;
 const loadedToolIframes = new Set();
@@ -324,7 +324,8 @@ function switchMainView(viewId, isUserAction = false) {
   if (viewId === 'studio') {
     switchToolTab(activeToolId || 'shaping', false);
   } else {
-    if (!(viewId === 'blog' && window.location.hash.startsWith('#blog/'))) {
+    if ((isUserAction || window.location.hash) &&
+        !(viewId === 'blog' && window.location.hash.startsWith('#blog/'))) {
       updateUrlHash(viewId);
     }
     if (viewId === 'blog') {
@@ -1210,7 +1211,7 @@ function applyRouteFromHash(hashStr) {
   } else if (fullHash === 'blog' || fullHash === 'resources' || fullHash === 'studio') {
     switchMainView(fullHash, false);
   } else {
-    switchToolTab(activeToolId || 'shaping', false);
+    switchMainView('blog', false);
   }
 }
 
