@@ -993,6 +993,31 @@ body {
   text-underline-offset: 2px;
 }
 
+.article-content img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-inset);
+  box-shadow: var(--sl-shadow-sm);
+  margin: 1rem 0 0.45rem;
+}
+
+.article-content p:has(> img) {
+  margin: 1.1rem 0 1.4rem;
+}
+
+.article-content p:has(> img) em {
+  display: block;
+  font-style: normal;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--sl-text-muted);
+  margin-top: 0.4rem;
+}
+
 .article-callout {
   background: var(--sl-surface);
   border: 1px solid var(--sl-border);
